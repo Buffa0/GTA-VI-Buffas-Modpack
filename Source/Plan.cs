@@ -125,7 +125,15 @@ public class Plan {
    var current=FileHash(Full(witness));
    var bytes=File.ReadAllBytes(dir+@"NoWitnesses\no_witnesses.luau");
    if(Hash(bytes)!=reference[witness])throw new IOException("No Witnesses checksum");
-   if(current==null||current=="DC7964FF28852B4B736C62751D86463295C82B9F430A4374E8262B2376C0AD53"||current=="EEB19F61EABCC51001939F98B7FB6C1BEFBAD10243C0B67A1BE4CD3CCCB8C984")Add(witness,bytes,current);
+   var original=Encoding.UTF8.GetString(bytes);
+   bool known=false;
+   for(int mask=0;mask<4;mask++){
+    var variant=original.Replace("bodies = true, cameras = true","bodies = "+((mask&1)!=0?"true":"false")+", cameras = "+((mask&2)!=0?"true":"false"));
+    var data=Encoding.UTF8.GetBytes(variant);
+    if(Hash(data)==current)known=true;
+    if(mask==(flags.Length<13?3:((flags[11]?1:0)+(flags[12]?2:0))))bytes=data;
+   }
+   if(known||current==null||current=="DC7964FF28852B4B736C62751D86463295C82B9F430A4374E8262B2376C0AD53"||current=="EEB19F61EABCC51001939F98B7FB6C1BEFBAD10243C0B67A1BE4CD3CCCB8C984")Add(witness,bytes,current);
    else if(current!=reference[witness])messages.Add("Annan version / Other version: "+witness);
   }
   var processed=new HashSet<string>();foreach(var p in json.Deserialize<Patch[]>(File.ReadAllText(dir+"Andringar.json"))){
