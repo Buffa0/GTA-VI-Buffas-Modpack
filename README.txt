@@ -1,4 +1,4 @@
-Buffas Modpack  |  Story Mode  |  Vodka Continued 1.1.2 + VISE 1.2.0
+GTA VI · Buffa’s Modpack  |  Story Mode  |  Vodka Continued 1.1.2 + VISE 1.2.0
 
 Packa upp hela zippen. Starta Buffas Modpack.exe. Kopiera koden och använd My mods → Import i aVIary. Slutför importen och stäng spelet och aVIary. Välj din egen spelmapp. Kontrollera Detaljer, justera valen och godkänn. Moddar med egna installationsprogram som Leonida Outfitters hanteras separat. Kontrollen hämtar inga saknade beroenden. No Witnesses är ett valbart skript med ändrad vittneslogik. Licens finns i NoWitnesses.
 
@@ -18,7 +18,7 @@ contractor_moves.luau   LS + styrkors ned / LS + D-pad down
 Stitch © Disney. Unofficial fan project.
 https://upload.wikimedia.org/wikipedia/en/d/d2/Stitch_%28Lilo_%26_Stitch%29.svg
 
-1.1.0 | Buffa0/Buffas-Modpack
+1.1.1 | Buffa0/GTA-VI-Buffas-Modpack
 No Witnesses 0.3.5. Kroppar och kameror är förvalda. Korta notiser kan väljas. Avmarkera No Witnesses för att lämna befintligt skript orört.
 Bodies and cameras are enabled by default. Brief notices are optional. Uncheck No Witnesses to leave the existing script alone.
 Buffa modifications to the two Luau defaults, when selected, are GPL-3.0-or-later. See Source/Plan.cs and NoWitnesses/COPYING.txt.

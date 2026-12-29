@@ -30,8 +30,8 @@ public class Buffa {
  static BitmapImage Art(string n){
  var i=new BitmapImage();using(var f=Resource(n)){i.BeginInit();i.CacheOption=BitmapCacheOption.OnLoad;i.StreamSource=f;i.EndInit();}i.Freeze();return i;
  }
- const string release="1.1.0";
- const string releases="https://github.com/Buffa0/Buffas-Modpack/releases/latest";
+ const string release="1.1.1";
+ const string releases="https://github.com/Buffa0/GTA-VI-Buffas-Modpack/releases/latest";
  string status="wait";
  public static bool Newer(string tag){
  Version v;return Version.TryParse(tag.Trim().TrimStart('v'),out v)&&v>new Version(release);
@@ -40,7 +40,7 @@ public class Buffa {
  var gh=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"GitHub CLI","gh.exe");
  if(!File.Exists(gh))return "missing";
  try{
- var psi=new ProcessStartInfo(gh,"release view --repo github.com/Buffa0/Buffas-Modpack --json tagName --jq .tagName"){CreateNoWindow=true,UseShellExecute=false,RedirectStandardOutput=true,RedirectStandardError=true};
+ var psi=new ProcessStartInfo(gh,"release view --repo github.com/Buffa0/GTA-VI-Buffas-Modpack --json tagName --jq .tagName"){CreateNoWindow=true,UseShellExecute=false,RedirectStandardOutput=true,RedirectStandardError=true};
  psi.EnvironmentVariables["GH_PROMPT_DISABLED"]="1";
  using(var p=Process.Start(psi)){
  p.BeginErrorReadLine();
@@ -70,7 +70,7 @@ public class Buffa {
  "Buffas förval · förutsätter att respektive ändring har installerats\n\nM / RS + ←     EatMe · ät (Shift + M kastar)\nF3                  Evail · fordonsmeny\n1–7                Helljus, varningsblinkers, fönster, baklucka,\n                       motorhuv, lås och motor\nF2                  Perpetuity\nRS + LB          Perpetuity · tryck in höger spak och håll LB\nLS + ↓            The Contractor · vänster spak och styrkors ned\n\nVodka Continued 1.1.2 · kan variera med egen profil\n\nF8                  Växla kameracentrering i fordon\nF11                Prestandavarningar\n\nKerosene · genvägen för förstaperson stängs av.\nNative First Person behåller sina egna kontroller.",
  "Buffa defaults · requires the corresponding changes to be installed\n\nM / RS + ←     EatMe · eat (Shift + M discards)\nF3                  Evail · vehicle menu\n1–7                High beams, hazards, windows, trunk,\n                       hood, locks and engine\nF2                  Perpetuity\nRS + LB          Perpetuity · right stick click and LB\nLS + ↓            The Contractor · left stick click and D-pad down\n\nVodka Continued 1.1.2 · custom profiles may differ\n\nF8                  Cycle vehicle camera auto-center\nF11                Performance alerts\n\nKerosene · first-person shortcut disabled.\nNative First Person keeps its own controls."));
  UI<Button>("sv").Click+=(o,e)=>{english=false;Draw();};UI<Button>("en").Click+=(o,e)=>{english=true;Draw();};
- next.Click+=async(o,e)=>{try{if(finished){w.Close();return;}if(page==0){page++;Draw();}else if(page==1){await Work(false);}else if(page==2){plan.Build(flags);page++;Draw();}else if(plan.pending.Count==0){finished=true;Draw();}else if(MessageBox.Show(w,L("Godkänn ändringarna i ","Apply the changes in ")+game+"?\n"+L("En säkerhetskopia skapas först.","A backup will be created first."),"Buffas Modpack",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes)await Work(true);}catch(Exception ex){Error(ex);}};
+ next.Click+=async(o,e)=>{try{if(finished){w.Close();return;}if(page==0){page++;Draw();}else if(page==1){await Work(false);}else if(page==2){plan.Build(flags);page++;Draw();}else if(plan.pending.Count==0){finished=true;Draw();}else if(MessageBox.Show(w,L("Godkänn ändringarna i ","Apply the changes in ")+game+"?\n"+L("En säkerhetskopia skapas först.","A backup will be created first."),"GTA VI · Buffa’s Modpack",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes)await Work(true);}catch(Exception ex){Error(ex);}};
  back.Click+=(o,e)=>{if(finished){OpenFolder();return;}if(page==0)Mods();else{page=page==3?1:page-1;plan=null;Draw();}};
  detail.Click+=(o,e)=>{if(page==0)OpenWeb();else if(page==1)Mods();else Report();};
  w.Closing+=(o,e)=>{e.Cancel=busy;};Draw();
@@ -86,7 +86,9 @@ public class Buffa {
  var dialog=new Window{Owner=w,Width=Math.Min(740,w.ActualWidth),Height=Math.Min(580,w.ActualHeight),Title=title,Background=C("#11172C"),WindowStartupLocation=WindowStartupLocation.CenterOwner};
  dialog.Content=new TextBox{Text=text,IsReadOnly=true,Background=C("#11172C"),Foreground=C("#EBF1FF"),BorderThickness=new Thickness(0),Padding=new Thickness(23),TextWrapping=TextWrapping.Wrap,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,FontFamily=new FontFamily("Segoe UI"),FontSize=16};dialog.ShowDialog();
  }
- void Mods(){try{Popup("Buffa  /  aVIary",File.ReadAllText(Plan.dir+"Modlista.txt"));}catch(Exception e){Error(e);}}
+ void Mods(){try{Popup(L("Buffas favoriter  /  Alla moddar","Buffa’s picks  /  All mods"),L(
+ "BUFFAS FAVORITER\n\nHomestead   ·   Köp och möblera hem. Parkera vid huset.\nDriving Overhaul   ·   Anpassa växling, grepp och stabilitet.\nEatMe   ·   Beställ mat i mobilen och fyll kylen.\nHeavy Weight   ·   Följ hur kroppsvikten förändras över tid.\nThe Contractor   ·   Ta uppdrag via telefonen.\nBank Heist   ·   Klipp larmet och borra upp valvet som Lucia.\nPerpetuity   ·   Ta över baser och försvara ditt område.\n\nSEPARAT INSTALLATION\nLeonida Outfitters   ·   Kläder, frisör och tatueringar via egen installer.\n\nALLA 56 POSTER I aVIary\n\n",
+ "BUFFA’S PICKS\n\nHomestead   ·   Buy and furnish homes. Park your cars outside.\nDriving Overhaul   ·   Tune shifts, traction and stability.\nEatMe   ·   Order meals by phone and stock your fridge.\nHeavy Weight   ·   Watch body weight change over time.\nThe Contractor   ·   Take contracts by phone.\nBank Heist   ·   Cut the alarm and drill the vault as Lucia.\nPerpetuity   ·   Capture bases and defend your turf.\n\nSEPARATE INSTALLATION\nLeonida Outfitters   ·   Clothes, hair and tattoos via its own installer.\n\nALL 56 aVIary ENTRIES\n\n")+File.ReadAllText(Plan.dir+"Modlista.txt"));}catch(Exception e){Error(e);}}
  void Report(){
  string heading=L("Kontroll före ändringar","Pre-installation check");
  var rows=new List<string>{heading,game,"",summary(),hooks(),"",L("aVIarys filvarningar","aVIary file warnings"),why(),"",L("Jämförelse och planerade ändringar","Comparison and planned changes")};
@@ -98,7 +100,7 @@ public class Buffa {
  string hooks(){return "PandaMart   "+(plan.pandaMissing==0?L("alla filer finns","all files present"):plan.pandaMissing+L(" filer saknas"," missing files"))+"\nVISE + ViceHook.dll   "+Match(plan.rootHook)+"\nmods\\ViceHook.dll   "+Match(plan.hook);}
  string Match(bool ok){return ok?L("matchar","match"):L("kontrollera version och placering","check version and location");}
  string why(){return L("EatMe får nya knappar. Heavy Weight flyttas till plugins om rätt version finns i mods. Perpetuity får ändrade kontroller och notiser. The Contractor får ändrade kontroller och förklädnader avstängda. aVIary kan därför visa saknade eller ändrade filer. Repair kan ångra dessa val. Granska andra varningar separat.","EatMe gets new controls. Heavy Weight moves to plugins if the expected version is in mods. Perpetuity gets custom controls and notices. The Contractor gets custom controls and disables disguises. aVIary may flag missing or changed files. Repair can undo these choices. Review other warnings separately.");}
- void Error(Exception e){busy=false;MessageBox.Show(w,Translate(e.Message),"Buffas Modpack",MessageBoxButton.OK,MessageBoxImage.Warning);if(page>0&&!finished){page=1;plan=null;}Draw();}
+ void Error(Exception e){busy=false;MessageBox.Show(w,Translate(e.Message),"GTA VI · Buffa’s Modpack",MessageBoxButton.OK,MessageBoxImage.Warning);if(page>0&&!finished){page=1;plan=null;}Draw();}
  async Task Work(bool apply){
  busy=true;Draw(); var bar=new ProgressBar{Minimum=0,Maximum=100,Height=10,Background=C(navy),Foreground=C(mint),BorderThickness=new Thickness(0)};
  var label=T("0 %",18,mint,true);label.Margin=new Thickness(0,15,0,0);body.Children.Add(bar);body.Children.Add(label);
@@ -117,7 +119,7 @@ public class Buffa {
  foreach(string lang in new[]{"sv","en"}){var b=UI<Button>(lang);bool active=(lang=="en")==english;b.Background=C(active?mint:navy);b.Foreground=C(active?"#102138":"White");b.IsEnabled=!busy;}
  UI<TextBlock>("step").Text=finished?L("SLUTRAPPORT","SUMMARY"):L("STEG 0","STEP 0")+(page+1)+"   /   04";
  UI<TextBlock>("title").Text=finished?L("Kontrollen är klar","Check complete"):busy?(page==1?L("Kontrollerar filer","Checking files"):L("Installerar och verifierar","Installing and verifying")):L("Importera i aVIary|Välj din spelmapp|Kontrollera dina val|Godkänn ändringarna","Import into aVIary|Select your game folder|Review your choices|Approve changes").Split('|')[page];
- back.Content=finished?L("Öppna backup","Open backup"):page==0?L("Visa modlistan","View mod list"):page==3?L("Ny kontroll","Check again"):L("←  Tillbaka","←  Back");
+ back.Content=finished?L("Öppna backup","Open backup"):page==0?L("Favoriter & modlista","Picks & mod list"):page==3?L("Ny kontroll","Check again"):L("←  Tillbaka","←  Back");
  detail.Content=page==0?L("Hämta aVIary  ↗","Get aVIary  ↗"):page==1?L("Modlista","Mod list"):L("Detaljer","Details");
  next.Content=finished?L("Stäng","Close"):page==3&&plan.pending.Count==0?L("Visa resultat","View results"):L("Fortsätt  →|Kontrollera  →|Sammanfatta  →|Godkänn och installera","Continue  →|Check files  →|Review changes  →|Approve and install").Split('|')[page];
  next.IsEnabled=!busy&&(page!=1||game!="");back.IsEnabled=!busy&&(!finished||backup!="");detail.IsEnabled=!busy;
@@ -134,7 +136,7 @@ public class Buffa {
  DockPanel.SetDock(btn,Dock.Right);row.Children.Add(btn);var group=new StackPanel();group.Children.Add(T(L("Buffa  ·  56 moddar","Buffa  ·  56 mods"),19,"White",true));group.Children.Add(T("AVIARY-LIST:eyJhdm…",14));row.Children.Add(group);Box(row);
  Line(L("1.   Öppna My mods → Import i aVIary.","1.   Open My mods → Import in aVIary."),6);
  Line(L("2.   Klistra in med Ctrl + V och granska listan.","2.   Paste with Ctrl + V and review the list."),6);
- Line(L("3.   Importera. Installera Leonida Outfitters separat (3 GB ledigt).\n4.   Stäng spelet och aVIary.","3.   Import. Install Leonida Outfitters separately in aVIary (3 GB free).\n4.   Close the game and aVIary."),13);
+ Line(L("3.   Importera, kör sedan Leonida Outfitters separat (3 GB).\n4.   Stäng spelet och aVIary.","3.   Import. Install Leonida Outfitters separately in aVIary (3 GB free).\n4.   Close the game and aVIary."),13);
  Note(L("Windows har tidigare flaggat vise-vfs.asi på Buffas dator. Behåll VISE 1.2.0 om du redan har den. Avbryt vid säkerhetsvarning.","Windows previously flagged vise-vfs.asi on Buffa’s PC. Keep VISE 1.2.0 if already installed. Stop if a security warning appears."));
  }else if(page==1){
  Line(L("Välj mappen som innehåller båda filerna nedan. Du kan också klistra in sökvägen.","Select the folder containing both files below, or paste its path."),14);
@@ -163,6 +165,6 @@ public class Buffa {
  }
  [STAThread] public static void Main(){
  try{var app=new Application();var ui=new Buffa();app.Run(ui.w);}
- catch(Exception e){MessageBox.Show(e.Message,"Buffas Modpack");}
+ catch(Exception e){MessageBox.Show(e.Message,"GTA VI · Buffa’s Modpack");}
  }
 }
