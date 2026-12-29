@@ -43,9 +43,10 @@
 ## Kom igång
 
 1. **Packa upp hela zippen** och starta `Buffas Modpack.exe`. Öppna **Favoriter & modlista** för en snabb genomgång.
-2. **Kopiera koden** och välj **My mods → Import** i aVIary. Granska listan och slutför installationen.
-3. **Kör [Leonida Outfitters](https://github.com/SirReborn/leonida-outfitters) separat** via aVIary om du vill ha extra kläder, frisör och tatueringar. Installationen behöver cirka 3 GB ledigt.
-4. **Stäng spelet och aVIary.** Välj mappen med `vodka-continued.exe`. Granska ändringarna och godkänn. Guiden säkerhetskopierar berörda filer och kontrollerar resultatet.
+2. **Kopiera koden** och välj **My mods → Import** i aVIary. Granska listan och slutför installationen. Vid delning behåller den långa koden `AVIARY-LIST:` versionsnumren. **Copy link** väljer i stället de senaste versionerna.
+3. **Installera Leonida Outfitters separat.** Stäng spelet, sök efter [Leonida Outfitters](https://github.com/SirReborn/leonida-outfitters) i aVIary och välj **Install**. Lämna cirka 3 GB ledigt. Välj samma spelinstallation som i aVIary när moddens eget fönster öppnas. Välj **Immersive** för att handla i spelets butiker eller menyvarianten för **Wardrobe Studio** i pausmenyn. Vänta tills installationen är klar.
+4. **Installera No Witnesses med Buffas inställningar.** Stäng aVIary och gå tillbaka till guiden. Välj mappen med `vodka-continued.exe`. Låt **No Witnesses** och de tre undervalen vara ikryssade för upptäckt av kroppar, övervakningskameror och korta vittnesnotiser.
+5. **Granska och godkänn.** Öppna **Detaljer** och kontrollera att `scripts/no_witnesses.luau` läggs till, uppdateras eller redan matchar. Guiden hoppar över okända versioner. Den säkerhetskopierar berörda filer och kontrollerar resultatet.
 
 > **Privat utgåva.** En uppackad release fungerar utan GitHub-konto. Automatisk versionskontroll kräver GitHub CLI med åtkomst till projektet. Nya versioner hämtas manuellt.
 
@@ -53,136 +54,134 @@
 
 **56 poster i version 1.1.1** · [Ren textlista](Modlista.txt) · [Importkod](AVIARY-LIST.txt)
 
-Öppna en kategori för att se alla moddar, versionsnummer och länkar till skaparna. Inom varje kategori ligger flest nedladdningar först. Siffrorna kommer från aVIarys katalog den 29 december 2026 och gäller respektive projekt. Flera tillägg från samma projekt kan ha samma siffra.
-
-**Flest nedladdningar totalt**　[VISE](https://github.com/letilav0/VISE) · [Kerosene](https://github.com/ACDevkit/Kerosene) · [Homestead](https://git.gtahub.st/seven/homestead) · [Vice Patch](https://github.com/HexAbyss/vice-patch) · [Spotify Radio (vi_radio)](https://github.com/c4k3ss/GTA-VI-Spotify-Radio)
+Öppna en kategori för att se vad varje mod gör. De populäraste ligger först i varje grupp enligt aVIarys katalog den 29 december 2026. Klicka på namnet för att besöka skaparen.
 
 <details>
-<summary><b>Hem, butiker och vardag · 8</b>　Homestead · PandaMart</summary>
+<summary>🏠 <b>Hem, butiker och vardag · 8</b>　Homestead · PandaMart</summary>
 
-| Modd | Version i importen | Nedladdningar |
-| --- | --- | ---: |
-| [Homestead](https://git.gtahub.st/seven/homestead) | 0.5.3 | 528 349 |
-| [PandaMart](https://github.com/Leering/PandaMart) | 8 | 89 795 |
-| [Vice Living](https://github.com/pictoe/vice-living) | 1.24 | 34 652 |
-| [Leonida Motels](https://github.com/sjackp/leonida-motels) | 0.8.2 | 3 543 |
-| [Leonida Account](https://github.com/wnonymoux-rgb/leonida-account) | 1.0 | 2 428 |
-| [Better Shopping](https://github.com/clock-worked/better-shopping) | 1.1.0 | 1 397 |
-| [EatMe](https://github.com/Vausito/eatme) | 1.0.1 | 1 275 |
-| [That RV Life](https://github.com/ItsOutlawzs/That-RV-Life) | 0.9.0 | 437 |
+| Modd | Vad gör den? | Version |
+| --- | --- | --- |
+| [Homestead](https://git.gtahub.st/seven/homestead) | Köp och möblera bostäder och garage, skaffa husdjur och parkera vid hemmet. | 0.5.3 |
+| [PandaMart](https://github.com/Leering/PandaMart) | Handla bland annat fordon, garage och verksamheter i en butiksapp. | 8 |
+| [Vice Living](https://github.com/pictoe/vice-living) | Köp fastigheter, möbler, bilar och företag via mobilen. | 1.24 |
+| [Leonida Motels](https://github.com/sjackp/leonida-motels) | Hyr rum med säng och garderob på fyra motell. | 0.8.2 |
+| [Leonida Account](https://github.com/wnonymoux-rgb/leonida-account) | Sätt in och ta ut pengar på banken eller fyll på BuckMe. | 1.0 |
+| [Better Shopping](https://github.com/clock-worked/better-shopping) | Se vilka plagg du redan äger när du handlar kläder. | 1.1.0 |
+| [EatMe](https://github.com/Vausito/eatme) | Beställ mat med mobilen, ät direkt eller förvara den i kylen. | 1.0.1 |
+| [That RV Life](https://github.com/ItsOutlawzs/That-RV-Life) | Köp, inred och bo i en husbil. | 0.9.0 |
 
 </details>
 
 <details>
-<summary><b>Fordon och körning · 9</b>　VI-Stance · Brian's Boatworks & Marina</summary>
+<summary>🚘 <b>Fordon och körning · 9</b>　VI-Stance · Brian's Boatworks & Marina</summary>
 
-| Modd | Version i importen | Nedladdningar |
-| --- | --- | ---: |
-| [VI-Stance](https://github.com/embrayage/VI-Stance) | 0.8.8-alpha.2 | 4 225 |
-| [Brian's Boatworks & Marina](https://github.com/sjackp/brians-boatworks-marina) | 2.0.2 | 3 970 |
-| [Realistic Trunks](https://github.com/Tokochev23/realistic-trunks) | 1.0.2 | 2 502 |
-| [Car Sleep](https://github.com/eeoonf/ViceCarSleep) | 0.1.1 | 1 585 |
-| [Driving Overhaul](https://github.com/atef1995/gta6-driving-overhaul) | 0.6.0 | 1 122 |
-| [Nosee Flash to Pass](https://github.com/NoseeMods/nosee-flash-to-pass) | 6.9.0 | 930 |
-| [Engine n' Drivetrain Swaps](https://github.com/Tokochev23/engine-n-drivetrain-swaps) | 1.0.0 | 909 |
-| [BikeStash](https://github.com/matstar862/BikeStash) | 0.14.2 | 492 |
-| [Car Transport](https://github.com/srkoliveira/car-transport) | 2.0.0 | 85 |
-
-</details>
-
-<details>
-<summary><b>Uppdrag, jobb och gäng · 9</b>　Bank Heist Mod · Perpetuity</summary>
-
-| Modd | Version i importen | Nedladdningar |
-| --- | --- | ---: |
-| [Bank Heist Mod](https://github.com/SIEMIPIER/Bank-Heist-Mod) | 1.1.0 | 9 837 |
-| [Perpetuity](https://github.com/wShimp/Perpetuity) | 0.5.16-alpha | 6 865 |
-| [The Contractor by ZazaTsar](https://github.com/ZazaTsar/the-contractor) | 2.0-beta.9.1 | 6 183 |
-| [Fight Club](https://github.com/KingofKFCJamal/Fight-Club-GTA6) | 2 | 4 627 |
-| [Mission Replay](https://github.com/bwcon/vice-mission-replay) | 1.8.1 | 4 595 |
-| [Taxi Leonida](https://github.com/v3ry/taxi-leonida) | 1.9.0 | 3 900 |
-| [Vehicle Missions](https://github.com/KingofKFCJamal/Vehicle-Missions-GTA6) | 1.74 | 1 359 |
-| [Home Invasions](https://github.com/CrumbleCode/home-invasions) | 0.4.0 | 1 125 |
-| [RydeME Partner](https://github.com/diskondire/RydeME-Partner) | 0.6.2 | 684 |
+| Modd | Vad gör den? | Version |
+| --- | --- | --- |
+| [VI-Stance](https://github.com/embrayage/VI-Stance) | Justera höjd och hjul på bilar och motorcyklar och spara modellprofiler. | 0.8.8-alpha.2 |
+| [Brian's Boatworks & Marina](https://github.com/sjackp/brians-boatworks-marina) | Registrera, reparera, lackera och förvara båtar vid Brians marina. | 2.0.2 |
+| [Realistic Trunks](https://github.com/Tokochev23/realistic-trunks) | Anpassar bagageutrymmet efter bilmodellens verkliga lastvolym. | 1.0.2 |
+| [Car Sleep](https://github.com/eeoonf/ViceCarSleep) | Sov i bilens baksäte och välj när du vill vakna. | 0.1.1 |
+| [Driving Overhaul](https://github.com/atef1995/gta6-driving-overhaul) | Ändra växling, grepp och stabilitet och visa kördata på skärmen. | 0.6.0 |
+| [Nosee Flash to Pass](https://github.com/NoseeMods/nosee-flash-to-pass) | Blinka med helljuset för att få långsammare trafik att släppa förbi dig. | 6.9.0 |
+| [Engine n' Drivetrain Swaps](https://github.com/Tokochev23/engine-n-drivetrain-swaps) | Byt motor och typ av drivning på verkstaden. | 1.0.0 |
+| [BikeStash](https://github.com/matstar862/BikeStash) | Förvara väskor på motorcyklar. | 0.14.2 |
+| [Car Transport](https://github.com/srkoliveira/car-transport) | Lasta och spänn fast fordon på lastbilar, släp och pickuper. | 2.0.0 |
 
 </details>
 
 <details>
-<summary><b>Polis, vapen och spelmekanik · 8</b>　Agii's Euphoria · Police Ecology Optimize</summary>
+<summary>🎯 <b>Uppdrag, jobb och gäng · 9</b>　Bank Heist Mod · Perpetuity</summary>
 
-| Modd | Version i importen | Nedladdningar |
-| --- | --- | ---: |
-| [Agii's Euphoria](https://github.com/Agnaren/agiis-euphoria) | 7.6.4 | 6 211 |
-| [Police Ecology Optimize](https://github.com/Frost-Flash/PoliceEcologyOptimize) | 1.55 | 2 321 |
-| [Realistic Guns by Back2Back](https://github.com/FnafguyBE/realistic-guns-by-back2back) | 11.25 | 2 037 |
-| [Fair Witness](https://github.com/PrometheusOW/FairWitness) | 0.1.2 | 932 |
-| [Auto Loot](https://git.gtahub.st/AllTooSloppy/auto-loot) | 0.1.1 | 492 |
-| [Configurable Police Dispatch](https://github.com/kardashev-source/VI-Configurable-Police-Dispatch) | 0.3 | 474 |
-| [Special Weapons Buyable](https://github.com/Solilord/special-weapons-buyable) | 1.1.0 | 145 |
-| [Disguise](https://git.gtahub.st/xalatorn/disguise) | 0.1.0 | 81 |
-
-</details>
-
-<details>
-<summary><b>Karaktärer och kläder · 6</b>　Heavy Weight (Kerosene addon) · Mirror Styles</summary>
-
-| Modd | Version i importen | Nedladdningar |
-| --- | --- | ---: |
-| [Heavy Weight (Kerosene addon)](https://github.com/sweetbellly/heavy-weight-kerosene) | 1.3.3 | 8 668 |
-| [Mirror Styles](https://github.com/Vausito/mirror-styles) | 1.0.3 | 4 985 |
-| [Glove Compartment](https://github.com/sjackp/glove-compartment) | 2.1.2 | 3 508 |
-| [Too Much Baggage](https://github.com/sjackp/Too-Much-Baggage) | 2.1.2 | 3 399 |
-| [Hair Control](https://github.com/Vausito/hair-control) | 1.1.0 | 2 087 |
-| [Armor Over Jacket](https://github.com/kAly-59/armor-over-jacket) | 1.1.1 | 468 |
+| Modd | Vad gör den? | Version |
+| --- | --- | --- |
+| [Bank Heist Mod](https://github.com/SIEMIPIER/Bank-Heist-Mod) | Råna åtta bankvalv som Lucia genom att slå ut larm och borra upp dörrar. | 1.1.0 |
+| [Perpetuity](https://github.com/wShimp/Perpetuity) | Ta över gängbaser, försvara ditt område och utför kontrakt. | 0.5.16-alpha |
+| [The Contractor by ZazaTsar](https://github.com/ZazaTsar/the-contractor) | Ta emot uppdrag via mobilen och få betalt på bankkontot. | 2.0-beta.9.1 |
+| [Fight Club](https://github.com/KingofKFCJamal/Fight-Club-GTA6) | Delta i underjordiska slagsmål om pengar. | 2 |
+| [Mission Replay](https://github.com/bwcon/vice-mission-replay) | Spela om avklarade berättelseuppdrag från början eller en vald del. | 1.8.1 |
+| [Taxi Leonida](https://github.com/v3ry/taxi-leonida) | Kör taxi och lås upp svårare körningar. | 1.9.0 |
+| [Vehicle Missions](https://github.com/KingofKFCJamal/Vehicle-Missions-GTA6) | Kör sidouppdrag som polis, ambulansförare, taxichaufför, bussförare eller matbud. | 1.74 |
+| [Home Invasions](https://github.com/CrumbleCode/home-invasions) | Bryt dig in i bebodda hus från VI Interiors och undvik att bli upptäckt. | 0.4.0 |
+| [RydeME Partner](https://github.com/diskondire/RydeME-Partner) | Kör passagerare, samla betyg och stig i nivå som förare. | 0.6.2 |
 
 </details>
 
 <details>
-<summary><b>Spelvärld, väder och interiörer · 6</b>　VarIable Weather Everywhere · Real Florida Overhaul</summary>
+<summary>🚓 <b>Polis, vapen och spelmekanik · 8</b>　Agii's Euphoria · Police Ecology Optimize</summary>
 
-| Modd | Version i importen | Nedladdningar |
-| --- | --- | ---: |
-| [VarIable Weather Everywhere](https://github.com/Adstar123/VarIable-Weather-Everywhere) | 0.2.4 | 39 358 |
-| [Real Florida Overhaul](https://github.com/ZBGC/Real-Florida-Overhaul) | 3.2.1 | 9 099 |
-| [VI Interiors](https://github.com/CrumbleCode/vi-interiors-win) | 0.7.1-win.16 | 5 684 |
-| [VI Interiors: 147 More Homes](https://github.com/CrumbleCode/vi-interiors-win/releases/tag/homes) | 1.2.0 | 5 684 |
-| [VI Interiors: Shops](https://github.com/CrumbleCode/vi-interiors-win/releases/tag/shops) | 1.2.0 | 5 684 |
-| [Show Me The Logos](https://github.com/rubidadium/show-me-the-logos) | 1.0.1 | 5 385 |
-
-</details>
-
-<details>
-<summary><b>Kamera, gränssnitt och ljud · 5</b>　Spotify Radio (vi_radio) · VI-Ultrawide</summary>
-
-| Modd | Version i importen | Nedladdningar |
-| --- | --- | ---: |
-| [Spotify Radio (vi_radio)](https://github.com/c4k3ss/GTA-VI-Spotify-Radio) | 0.3.5 | 107 245 |
-| [VI-Ultrawide](https://github.com/outcome/VI-Ultrawide) | 0.1.11 | 33 123 |
-| [Native First Person](https://github.com/0xAuro/NativeFirstPerson) | 0.7.0 | 8 624 |
-| [VolumeTiers](https://github.com/realdegrees/VolumeTiers) | 1.0.0 | 669 |
-| [HUD Manager](https://github.com/pdkomito/hud-manager-gta6) | 1.1.1 | 303 |
+| Modd | Vad gör den? | Version |
+| --- | --- | --- |
+| [Agii's Euphoria](https://github.com/Agnaren/agiis-euphoria) | Ger personer fler kroppsliga reaktioner på slag, skott och kollisioner. | 7.6.4 |
+| [Police Ecology Optimize](https://github.com/Frost-Flash/PoliceEcologyOptimize) | Låter polisen jaga och gripa andra personer som begår brott. | 1.55 |
+| [Realistic Guns by Back2Back](https://github.com/FnafguyBE/realistic-guns-by-back2back) | Ger vapen avståndsberoende ljud, verkliga namn och krutrök. | 11.25 |
+| [Fair Witness](https://github.com/PrometheusOW/FairWitness) | Låter vittnen och polis väga in vem som startade ett slagsmål. Experimentell. | 0.1.2 |
+| [Auto Loot](https://git.gtahub.st/AllTooSloppy/auto-loot) | Plocka automatiskt upp föremål när du går över en kropp. | 0.1.1 |
+| [Configurable Police Dispatch](https://github.com/kardashev-source/VI-Configurable-Police-Dispatch) | Välj hur länge det dröjer innan polisen börjar reagera. | 0.3 |
+| [Special Weapons Buyable](https://github.com/Solilord/special-weapons-buyable) | Köp specialvapen och ammunition i vanliga vapenbutiker. | 1.1.0 |
+| [Disguise](https://git.gtahub.st/xalatorn/disguise) | Använd kläder från en person du slagit ut som förklädnad. | 0.1.0 |
 
 </details>
 
 <details>
-<summary><b>Verktyg och grundmoddar · 5</b>　VISE · Kerosene</summary>
+<summary>👕 <b>Karaktärer och kläder · 6</b>　Heavy Weight (Kerosene addon) · Mirror Styles</summary>
 
-| Modd | Version i importen | Nedladdningar |
-| --- | --- | ---: |
-| [VISE](https://github.com/letilav0/VISE) | 1.2.0 | 897 908 |
-| [Kerosene](https://github.com/ACDevkit/Kerosene) | 0.15.0-alpha | 792 327 |
-| [Vice Patch](https://github.com/HexAbyss/vice-patch) | 1.3.0 | 109 554 |
-| [Meritline](https://github.com/iamdopamine/Meritline) | 1.8.2 | 11 226 |
-| [GTA VI RPC](https://github.com/c4k3ss/GTA-VI-RPC) | 0.5.0 | 4 936 |
+| Modd | Vad gör den? | Version |
+| --- | --- | --- |
+| [Heavy Weight (Kerosene addon)](https://github.com/sweetbellly/heavy-weight-kerosene) | Ger Lucia och Jason fler nivåer av kroppsfett som kan ändras över tid. | 1.3.3 |
+| [Mirror Styles](https://github.com/Vausito/mirror-styles) | Byt till köpta frisyrer, skägg och smink vid spegeln hemma. | 1.0.3 |
+| [Glove Compartment](https://github.com/sjackp/glove-compartment) | Välj bland fler än hundra par handskar i garderoben. | 2.1.2 |
+| [Too Much Baggage](https://github.com/sjackp/Too-Much-Baggage) | Välj en förvaringsväska per klädsel i garderoben. | 2.1.2 |
+| [Hair Control](https://github.com/Vausito/hair-control) | Sätt upp eller släpp ut håret på Lucia och Jason. | 1.1.0 |
+| [Armor Over Jacket](https://github.com/kAly-59/armor-over-jacket) | Behåll jackan på när du tar på dig skyddsväst. | 1.1.1 |
 
 </details>
 
-### Utanför importkoden
+<details>
+<summary>🌴 <b>Spelvärld, väder och interiörer · 6</b>　VarIable Weather Everywhere · Real Florida Overhaul</summary>
 
-| Modd | Installation |
-| --- | --- |
-| [Leonida Outfitters](https://github.com/SirReborn/leonida-outfitters) | Kör det separata installationsprogrammet via aVIary. |
-| [No Witnesses 0.3.5](https://github.com/SilentProvider244/no-witnesses) | Valbart i Buffas guide. Vittnesnotiser, kameror och upptäckt av kroppar kan väljas separat. |
+| Modd | Vad gör den? | Version |
+| --- | --- | --- |
+| [VarIable Weather Everywhere](https://github.com/Adstar123/VarIable-Weather-Everywhere) | Ger fler väderomslag, med regn, stormar och enstaka orkaner. | 0.2.4 |
+| [Real Florida Overhaul](https://github.com/ZBGC/Real-Florida-Overhaul) | Byter ut bland annat ortsnamn, skyltar och butiker mot motsvarigheter från Florida. | 3.2.1 |
+| [VI Interiors](https://github.com/CrumbleCode/vi-interiors-win) | Öppnar tidigare stängda byggnader, bland annat bostäder, hotell och en kyrka. | 0.7.1-win.16 |
+| [VI Interiors: 147 More Homes](https://github.com/CrumbleCode/vi-interiors-win/releases/tag/homes) | Utökar VI Interiors med 147 bostäder, varav 17 har övervåning. | 1.2.0 |
+| [VI Interiors: Shops](https://github.com/CrumbleCode/vi-interiors-win/releases/tag/shops) | Öppnar 32 lokaler i Key Lento, bland annat butiker, barer och restauranger. | 1.2.0 |
+| [Show Me The Logos](https://github.com/rubidadium/show-me-the-logos) | Visar områdets logotyp varje gång du kommer dit. | 1.0.1 |
+
+</details>
+
+<details>
+<summary>🎧 <b>Kamera, gränssnitt och ljud · 5</b>　Spotify Radio (vi_radio) · VI-Ultrawide</summary>
+
+| Modd | Vad gör den? | Version |
+| --- | --- | --- |
+| [Spotify Radio (vi_radio)](https://github.com/c4k3ss/GTA-VI-Spotify-Radio) | Lägger till en Spotify-station med låtbyte och omslagsbilder i radiohjulet. | 0.3.5 |
+| [VI-Ultrawide](https://github.com/outcome/VI-Ultrawide) | Anpassar bilden till breda skärmar i 21:9 och 32:9. | 0.1.11 |
+| [Native First Person](https://github.com/0xAuro/NativeFirstPerson) | Aktiverar spelets förstapersonskamera och låter dig justera synfältet. | 0.7.0 |
+| [VolumeTiers](https://github.com/realdegrees/VolumeTiers) | Välj låg, medelhög eller hög volym för bilradio och hörlurar. | 1.0.0 |
+| [HUD Manager](https://github.com/pdkomito/hud-manager-gta6) | Välj var och när bland annat hastighet, hunger och trötthet visas. | 1.1.1 |
+
+</details>
+
+<details>
+<summary>🧰 <b>Verktyg och grundmoddar · 5</b>　VISE · Kerosene</summary>
+
+| Modd | Vad gör den? | Version |
+| --- | --- | --- |
+| [VISE](https://github.com/letilav0/VISE) | Laddar tillägg och Luau-skript som andra moddar använder. | 1.2.0 |
+| [Kerosene](https://github.com/ACDevkit/Kerosene) | Samlar verktyg för karaktärer, fordon, kläder och teleportering i en meny. | 0.15.0-alpha |
+| [Vice Patch](https://github.com/HexAbyss/vice-patch) | Samlar buggfixar och mindre förbättringar för Vodka. | 1.3.0 |
+| [Meritline](https://github.com/iamdopamine/Meritline) | Visar prestationer och följer dina framsteg under spelets gång. | 1.8.2 |
+| [GTA VI RPC](https://github.com/c4k3ss/GTA-VI-RPC) | Visar plats och klockslag från spelet i din Discord-status. | 0.5.0 |
+
+</details>
+
+### 🧩 Utanför importkoden
+
+| Modd | Vad gör den? | Installation |
+| --- | --- | --- |
+| [Leonida Outfitters](https://github.com/SirReborn/leonida-outfitters) | Ger Jason och Lucia fler kläder, frisyrer och tatueringar. | Eget installationsprogram via aVIary. |
+| [No Witnesses 0.3.5](https://github.com/SilentProvider244/no-witnesses) | Tar hänsyn till om någon sett ett tyst angrepp. Buffas notiser avslöjar inte vem vittnet är. | Ingår i guidens förval. |
 
 ## Kortkommandon
 
@@ -240,7 +239,7 @@ Gäller **1.1.1 med Buffas förval**. Tabellen kombinerar guidens ändringar med
 | — | LB / RB | RydeME Partner · växla flik i appen |
 
 <details>
-<summary><b>Felsökning och sparfiler</b></summary>
+<summary>🛠️ <b>Felsökning och sparfiler</b></summary>
 
 - **aVIary varnar** om filer flyttats eller redigerats för Heavy Weight, EatMe, Perpetuity och The Contractor. Kontrollera filnamnen. Repair kan ångra ändringarna. Avbryt vid säkerhetsvarningar från Windows.
 - **Leonida Outfitters saknar menysidor.** Kontrollera inställningen `[Shop] pages` i `plugins/WardrobeStudio.ini`. Värdet 0 stänger av sidorna även när modden laddas.
