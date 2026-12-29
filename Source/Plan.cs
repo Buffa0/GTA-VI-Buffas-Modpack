@@ -12,7 +12,7 @@ using System.Web.Script.Serialization;
 
 public class Edit { public int at,remove; public string[] lines; }
 public class Patch { public string name,before,after; public Edit[] edits; }
-public class Entry { public string id; }
+public class Entry { public string version; public string id; }
 public class Export { public int aviary_modlist; public Entry[] mods; }
 
 public class Plan {
@@ -44,7 +44,7 @@ public class Plan {
   var encoded=c.Substring(12).Replace('-','+').Replace('_','/');
   encoded=encoded.PadRight(encoded.Length+(4-encoded.Length%4)%4,'=');
   var l=json.Deserialize<Export>(Encoding.UTF8.GetString(Convert.FromBase64String(encoded)));
-  if(l.aviary_modlist!=1 || l.mods.Select(x=>x.id).Distinct().Count()!=56 || l.mods.Length!=56 || l.mods.Any(x=>new[]{"native-quit","diamond-casino","open-all-interiors","vicehustling","vi-emotes"}.Contains(x.id)))throw new Exception("Kontrollera importlistan");
+  if(l.aviary_modlist!=1 || !l.mods.Any(x=>x.id=="vise" && x.version=="1.2.0") || l.mods.Select(x=>x.id).Distinct().Count()!=55 || l.mods.Length!=55 || l.mods.Any(x=>new[]{"engine-drivetrain-swaps","native-quit","diamond-casino","open-all-interiors","vicehustling","vi-emotes"}.Contains(x.id)))throw new Exception("Kontrollera importlistan");
   return c;
  }
  public Plan(string g){
@@ -100,7 +100,16 @@ public class Plan {
    leo="ok";
   }catch(Exception){leo="unknown";}
  }
+ public void CheckRuntime(){
+  foreach(string file in new[]{@"plugins\vise-luau.asi",@"plugins\vise-vfs.asi"}){
+   try{
+    if(!File.Exists(Full(file))||new FileInfo(Full(file)).Length==0)
+     throw new IOException("VISE saknas eller blockeras / VISE missing or blocked: "+file);
+   }catch(IOException ex){throw new IOException(ex.Message+"\nKontrollera skyddshistoriken i Windows. / Check Windows Protection History.");}
+  }
+ }
  public void Compare(){
+  CheckRuntime();
   CheckOutfitters();
   int ok=0,read=0;Dependencies();
   foreach(var r in reference){
@@ -215,6 +224,7 @@ public class Plan {
   progress(100);
  }
  public string Apply(){
+  CheckRuntime();
   if(pending.Count==0)throw new Exception("Inga ändringar valda.");
   if(Process.GetProcessesByName("vodka-continued").Length!=0)throw new Exception("Stäng spelet först.");
   var b=Path.Combine(Directory.GetParent(game).FullName,"Buffa-backup-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));

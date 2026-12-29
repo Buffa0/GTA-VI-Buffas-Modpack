@@ -2,15 +2,18 @@
 
 # GTA VI · Buffa’s Modpack
 
-**STORY MODE　 /　 VODKA CONTINUED 1.1.2　 /　 VISE 1.2.1**
+**STORY MODE　 /　 VODKA CONTINUED 1.1.2　 /　 VISE 1.2.0**
 
-[**Hämta version 1.1.2**](https://github.com/Buffa0/GTA-VI-Buffas-Modpack/releases/download/v1.1.2/GTA-VI-Buffas-Modpack-1.1.2.zip)　·　[Modlista](#modlista)　·　[Kortkommandon](#kortkommandon)　·　[English guide](README.txt)
+**1.1.3 · Testversion**　·　[Modlista](#modlista)　·　[Kortkommandon](#kortkommandon)　·　[English guide](README.txt)
 
 <img src="gallery/launcher.png" alt="Buffas installationsguide med Stitch och knappen Kopiera kod" width="100%">
 
-**Windows　 ·　 Svenska / English　 ·　 56 poster i aVIary　 ·　 Valbara ändringar**
+**Windows　 ·　 Svenska / English　 ·　 55 poster i aVIary　 ·　 Valbara ändringar**
 
 </div>
+
+> [!WARNING]
+> **Vänta med installation och spelstart.** Windows Defender har blockerat VISE 1.2.0 (vise-vfs.asi) och 1.2.1 (vise-luau.asi). Det är inte klarlagt om det rör sig om falsklarm. Lämna filerna i karantän. Detta gäller även äldre utgåvor som använder dessa versioner.
 
 ## Buffas favoriter
 
@@ -42,30 +45,13 @@
 
 ## Uppdatera från en tidigare version
 
-**1.1.2** behåller alla 56 poster. Guiden kontrollerar nu Leonida Outfitters i steg 3. Välj **Installationshjälp** om filer saknas, installera separat via aVIary och välj **Kontrollera igen**. Immersive använder butiker i spelet. Klädpaketet verifieras mot installationsprogrammets kontrollsummor.
-
-<details>
-<summary>🔄 Sju nya modversioner sedan 1.1.1</summary>
-
-- Home Invasions  0.4.0 → 0.5.0
-- Armor Over Jacket  1.1.1 → 1.2.0
-- Police Ecology Optimize  1.55 → 1.56
-- Real Florida Overhaul  3.2.1 → 3.2.3
-- VI-Stance  0.8.8-alpha.2 → 0.8.9-alpha.1
-- Vice Living  1.24 → 1.25
-- VISE  1.2.0 → 1.2.1
-
-</details>
+**Testversion 1.1.3** · Engine n’ Drivetrain Swaps är borttagen ur importen. Guiden avinstallerar inte befintliga moddar. VISE är återställd till 1.2.0 i versionslistan. Guiden avbryter om vise-vfs.asi eller vise-luau.asi saknas. Kontrollera Windows skyddshistorik vid en varning.
 
 **Utan GitHub-konto** får du hela den nya zippen direkt från Buffa. Packa upp den i en ny mapp och behåll den gamla tills du testat. Gör en separat kopia av sparfilerna. Importera koden från den nya guiden och granska vilka versioner aVIary föreslår innan du installerar. Kontrollera särskilt redan installerade moddar. Kör sedan guiden igen för att återställa valda anpassningar som en uppdatering kan ha ersatt. Läs ändringslistan innan du tar bort något. En import garanterar inte att äldre moddar försvinner.
 
 **Med tillgång till det privata projektet** kan GitHub CLI kontrollera om en ny utgåva finns. Hämta zippen från Releases och följ samma steg. Programmet ersätter inga filer automatiskt vid start.
 
-[Versionskod för 1.1.2](AVIARY-LIST.txt) · [Öppna samma urval med senaste versionerna i aVIary](https://aviary.at/open/?list=z2eNpdU0uy1DAMvEvWaMPyrbkFxULjaGIxjuWS5YRAcXckz7wC3mZK3VLaPfr8WurytnyhO45iy6fl5qigNg9lefu64MbcgUbLoozO4jCBIjKLsT4gE_cJyIwUepbWuG7B8IO6Yc8R-9e1w03QTtFHhx2VawgmVDD1ZBMNnZX7NrhThMqHS4EcpNkNOkVoe6SoblwJooL8a67QT2zdM3dkhZOtUp-Qt2yQyrg52IpLQZK9obpOjfc2QzgYtCUHOT5OUk0lXsuExwUnhUZA2Qm4HthZan8R3QjXiMfqf6riRuroO6YH2XQOqLsE9yCVTjXsF5LKKwKmJGPaeGd2MSqhvZOyFZ7lO6uK99auQjPHPSyAUit4OVHRvBFwZ-0GjbRLDdafc7L4CMCn1nB2pGFd0dsfr3ppIxtsIdKkcCKgJEW2C6QZ7_yT_maUfEi1E3giaCUsLu-b4cb_GVLwvhScYBsx9Atu3o7P8fNf1nTUR1jSayVvbUylzvb5Fp3gjGXyZdskinqjxP7gSRgu4DYuvJXwYfiD4dXAgBkN9IDC95nN9BwpJptzMBHYR8ruatt8Xk4dvo0hFuJeH1UHZU7OvHodDnxNuPqSs-hHCHMVPpJxDC9ScWV5hn4TNdEz9qtTPHl9Qu9xnEMvRO2dKPMG3lFDS3mCeSGHlBFtYh_58u33H5FwV6A)
-
-Länken innehåller ett fast urval av moddar och kan ge andra versioner än de som guiden kontrollerar. Den synkar inte framtida tillägg eller borttagningar. Använd i första hand koden i guiden.
-
-## Kom igång
+## Kom igång när säkerhetsfrågan är utredd
 
 1. **Packa upp hela zippen** och starta `Buffas Modpack.exe`. Öppna **Favoriter & modlista** för en snabb genomgång.
 2. **Kopiera koden** och välj **My mods → Import** i aVIary. Granska listan och slutför installationen. Vid delning behåller den långa koden `AVIARY-LIST:` versionsnumren. **Copy link** väljer i stället de senaste versionerna.
@@ -77,7 +63,7 @@ Länken innehåller ett fast urval av moddar och kan ge andra versioner än de s
 
 ## Modlista
 
-**56 poster i version 1.1.2** · [Ren textlista](Modlista.txt) · [Importkod](AVIARY-LIST.txt)
+**55 poster i version 1.1.3** · [Ren textlista](Modlista.txt) · [Importkod](AVIARY-LIST.txt)
 
 Öppna en kategori för att se vad varje mod gör. De populäraste ligger först i varje grupp enligt aVIarys katalog den 29 december 2026. Klicka på namnet för att besöka skaparen.
 
@@ -98,7 +84,7 @@ Länken innehåller ett fast urval av moddar och kan ge andra versioner än de s
 </details>
 
 <details>
-<summary>🚘 <b>Fordon och körning · 9</b>　VI-Stance · Brian's Boatworks & Marina</summary>
+<summary>🚘 <b>Fordon och körning · 8</b>　VI-Stance · Brian's Boatworks & Marina</summary>
 
 | Modd | Vad gör den? | Version |
 | --- | --- | --- |
@@ -108,7 +94,6 @@ Länken innehåller ett fast urval av moddar och kan ge andra versioner än de s
 | [Car Sleep](https://github.com/eeoonf/ViceCarSleep) | Sov i bilens baksäte och välj när du vill vakna. | 0.1.1 |
 | [Driving Overhaul](https://github.com/atef1995/gta6-driving-overhaul) | Ändra växling, grepp och stabilitet och visa kördata på skärmen. | 0.6.0 |
 | [Nosee Flash to Pass](https://github.com/NoseeMods/nosee-flash-to-pass) | Blinka med helljuset för att få långsammare trafik att släppa förbi dig. | 6.9.0 |
-| [Engine n' Drivetrain Swaps](https://github.com/Tokochev23/engine-n-drivetrain-swaps) | Byt motor och typ av drivning på verkstaden. | 1.0.0 |
 | [BikeStash](https://github.com/matstar862/BikeStash) | Förvara väskor på motorcyklar. | 0.14.2 |
 | [Car Transport](https://github.com/srkoliveira/car-transport) | Lasta och spänn fast fordon på lastbilar, släp och pickuper. | 2.0.0 |
 
@@ -193,7 +178,7 @@ Länken innehåller ett fast urval av moddar och kan ge andra versioner än de s
 
 | Modd | Vad gör den? | Version |
 | --- | --- | --- |
-| [VISE](https://github.com/letilav0/VISE) | Laddar tillägg och Luau-skript som andra moddar använder. | 1.2.1 |
+| [VISE](https://github.com/letilav0/VISE) | Laddar tillägg och Luau-skript som andra moddar använder. | 1.2.0 |
 | [Kerosene](https://github.com/ACDevkit/Kerosene) | Samlar verktyg för karaktärer, fordon, kläder och teleportering i en meny. | 0.15.0-alpha |
 | [Vice Patch](https://github.com/HexAbyss/vice-patch) | Samlar buggfixar och mindre förbättringar för Vodka. | 1.3.0 |
 | [Meritline](https://github.com/iamdopamine/Meritline) | Visar prestationer och följer dina framsteg under spelets gång. | 1.8.2 |
@@ -210,7 +195,7 @@ Länken innehåller ett fast urval av moddar och kan ge andra versioner än de s
 
 ## Kortkommandon
 
-Gäller **1.1.2 med Buffas förval**. Tabellen kombinerar guidens ändringar med moddarnas dokumenterade standardknappar. Egna inställningar kan skilja sig. **RS / LS** betyder att du trycker in höger eller vänster spak. **—** betyder att ingen separat genväg är bekräftad.
+Gäller **1.1.3 med Buffas förval**. Tabellen kombinerar guidens ändringar med moddarnas dokumenterade standardknappar. Egna inställningar kan skilja sig. **RS / LS** betyder att du trycker in höger eller vänster spak. **—** betyder att ingen separat genväg är bekräftad.
 
 > [!IMPORTANT]
 > **F3** är tilldelad både HUD Manager och Evail. **M** används också av Vehicle Missions efter en signal med tutan. **6–7** kan överlappa mellan Evail och Fair Witness. Kontrollera vilken funktion som är aktiv i situationen.

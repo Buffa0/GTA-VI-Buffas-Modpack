@@ -8,7 +8,6 @@ Car Transport  2.0.0
 Disguise  0.1.0
 Driving Overhaul  0.6.0
 EatMe  1.0.1
-Engine n' Drivetrain Swaps  1.0.0
 Fair Witness  0.1.2
 Fight Club  2
 Glove Compartment  2.1.2
@@ -52,5 +51,5 @@ VI-Ultrawide  0.1.11
 Car Sleep  0.1.1
 Vice Living  1.25
 Vice Patch  1.3.0
-VISE  1.2.1
+VISE  1.2.0
 VolumeTiers  1.0.0

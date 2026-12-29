@@ -30,7 +30,7 @@ public class Buffa {
  static BitmapImage Art(string n){
  var i=new BitmapImage();using(var f=Resource(n)){i.BeginInit();i.CacheOption=BitmapCacheOption.OnLoad;i.StreamSource=f;i.EndInit();}i.Freeze();return i;
  }
- const string release="1.1.2";
+ const string release="1.1.3";
  const string releases="https://github.com/Buffa0/GTA-VI-Buffas-Modpack/releases/latest";
  string status="wait";
  public static bool Newer(string tag){
@@ -87,8 +87,8 @@ public class Buffa {
  dialog.Content=new TextBox{Text=text,IsReadOnly=true,Background=C("#11172C"),Foreground=C("#EBF1FF"),BorderThickness=new Thickness(0),Padding=new Thickness(23),TextWrapping=TextWrapping.Wrap,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,FontFamily=new FontFamily("Segoe UI"),FontSize=16};dialog.ShowDialog();
  }
  void Mods(){try{Popup(L("Buffas favoriter  /  Alla moddar","Buffa’s picks  /  All mods"),L(
- "BUFFAS FAVORITER\n\nHomestead   ·   Köp och möblera hem. Parkera vid huset.\nDriving Overhaul   ·   Anpassa växling, grepp och stabilitet.\nEatMe   ·   Beställ mat i mobilen och fyll kylen.\nHeavy Weight   ·   Följ hur kroppsvikten förändras över tid.\nThe Contractor   ·   Ta uppdrag via telefonen.\nBank Heist   ·   Klipp larmet och borra upp valvet som Lucia.\nPerpetuity   ·   Ta över baser och försvara ditt område.\n\nSEPARAT INSTALLATION\nLeonida Outfitters   ·   Kläder, frisör och tatueringar via egen installer.\n\nALLA 56 POSTER I aVIary\n\n",
- "BUFFA’S PICKS\n\nHomestead   ·   Buy and furnish homes. Park your cars outside.\nDriving Overhaul   ·   Tune shifts, traction and stability.\nEatMe   ·   Order meals by phone and stock your fridge.\nHeavy Weight   ·   Watch body weight change over time.\nThe Contractor   ·   Take contracts by phone.\nBank Heist   ·   Cut the alarm and drill the vault as Lucia.\nPerpetuity   ·   Capture bases and defend your turf.\n\nSEPARATE INSTALLATION\nLeonida Outfitters   ·   Clothes, hair and tattoos via its own installer.\n\nALL 56 aVIary ENTRIES\n\n")+File.ReadAllText(Plan.dir+"Modlista.txt"));}catch(Exception e){Error(e);}}
+ "BUFFAS FAVORITER\n\nHomestead   ·   Köp och möblera hem. Parkera vid huset.\nDriving Overhaul   ·   Anpassa växling, grepp och stabilitet.\nEatMe   ·   Beställ mat i mobilen och fyll kylen.\nHeavy Weight   ·   Följ hur kroppsvikten förändras över tid.\nThe Contractor   ·   Ta uppdrag via telefonen.\nBank Heist   ·   Klipp larmet och borra upp valvet som Lucia.\nPerpetuity   ·   Ta över baser och försvara ditt område.\n\nSEPARAT INSTALLATION\nLeonida Outfitters   ·   Kläder, frisör och tatueringar via egen installer.\n\nALLA 55 POSTER I aVIary\n\n",
+ "BUFFA’S PICKS\n\nHomestead   ·   Buy and furnish homes. Park your cars outside.\nDriving Overhaul   ·   Tune shifts, traction and stability.\nEatMe   ·   Order meals by phone and stock your fridge.\nHeavy Weight   ·   Watch body weight change over time.\nThe Contractor   ·   Take contracts by phone.\nBank Heist   ·   Cut the alarm and drill the vault as Lucia.\nPerpetuity   ·   Capture bases and defend your turf.\n\nSEPARATE INSTALLATION\nLeonida Outfitters   ·   Clothes, hair and tattoos via its own installer.\n\nALL 55 aVIary ENTRIES\n\n")+File.ReadAllText(Plan.dir+"Modlista.txt"));}catch(Exception e){Error(e);}}
  void Report(){
  string heading=L("Kontroll före ändringar","Pre-installation check");
  var rows=new List<string>{heading,game,"",summary(),hooks(),"",L("aVIarys filvarningar","aVIary file warnings"),why(),"",L("Jämförelse och planerade ändringar","Comparison and planned changes")};
@@ -152,11 +152,11 @@ public class Buffa {
  if(page==0){
  Line(L("Kopiera Buffas lista. Slutför importen i aVIary och fortsätt sedan här.","Copy Buffa’s list. Finish importing in aVIary, then continue here."),15);
  var row=new DockPanel();var btn=B(copied?L("✓ Kopierad","✓ Copied"):L("Kopiera kod","Copy code"),(o,e)=>{try{var code=Plan.Code();Clipboard.SetText(code);copied=true;Draw();}catch(Exception err){MessageBox.Show(Translate(err.Message)+"\nAVIARY-LIST.txt");}});
- DockPanel.SetDock(btn,Dock.Right);row.Children.Add(btn);var group=new StackPanel();group.Children.Add(T(L("Buffa  ·  56 moddar","Buffa  ·  56 mods"),19,"White",true));group.Children.Add(T("AVIARY-LIST:eyJhdm…",14));row.Children.Add(group);Box(row);
+ DockPanel.SetDock(btn,Dock.Right);row.Children.Add(btn);var group=new StackPanel();group.Children.Add(T(L("Buffa  ·  55 moddar","Buffa  ·  55 mods"),19,"White",true));group.Children.Add(T("AVIARY-LIST:eyJhdm…",14));row.Children.Add(group);Box(row);
  Line(L("1.   Öppna My mods → Import i aVIary.","1.   Open My mods → Import in aVIary."),6);
  Line(L("2.   Klistra in med Ctrl + V och granska listan.","2.   Paste with Ctrl + V and review the list."),6);
  Line(L("3.   Importera. Steg 3 kontrollerar Leonida Outfitters separat.\n4.   Stäng spelet och aVIary.","3.   Import. Step 3 checks Leonida Outfitters separately.\n4.   Close the game and aVIary."),13);
- Note(L("Windows har tidigare flaggat vise-vfs.asi på Buffas dator. Avbryt vid säkerhetsvarning.","Windows previously flagged vise-vfs.asi on Buffa’s PC. Stop if a security warning appears."));
+ Note(L("Testversion. Defender har blockerat filer i både VISE 1.2.0 och 1.2.1. Vänta med installation tills varningarna är utredda.","Preview. Defender has blocked files in VISE 1.2.0 and 1.2.1. Postpone installation until these warnings are resolved."));
  }else if(page==1){
  Line(L("Välj mappen som innehåller båda filerna nedan. Du kan också klistra in sökvägen.","Select the folder containing both files below, or paste its path."),14);
  Box(T("vodka-continued.exe     +     vise_core.dll",17,"White",true));
