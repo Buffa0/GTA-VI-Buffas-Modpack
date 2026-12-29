@@ -2,9 +2,9 @@
 
 # GTA VI · Buffa’s Modpack
 
-**STORY MODE　 /　 VODKA CONTINUED 1.1.2　 /　 VISE 1.2.0**
+**STORY MODE　 /　 VODKA CONTINUED 1.1.2　 /　 VISE 1.2.1**
 
-[**Hämta version 1.1.1**](https://github.com/Buffa0/GTA-VI-Buffas-Modpack/releases/download/v1.1.1/GTA-VI-Buffas-Modpack-1.1.1.zip)　·　[Modlista](#modlista)　·　[Kortkommandon](#kortkommandon)　·　[English guide](README.txt)
+[**Hämta version 1.1.2**](https://github.com/Buffa0/GTA-VI-Buffas-Modpack/releases/download/v1.1.2/GTA-VI-Buffas-Modpack-1.1.2.zip)　·　[Modlista](#modlista)　·　[Kortkommandon](#kortkommandon)　·　[English guide](README.txt)
 
 <img src="gallery/launcher.png" alt="Buffas installationsguide med Stitch och knappen Kopiera kod" width="100%">
 
@@ -40,6 +40,31 @@
 
 *Bilder och priser från Homestead 0.5.3.* Aktivera **Settings → Parking → Parking outlines**. Kör in i en ledig ruta, kliv ur och vänta på bekräftelsen innan du hämtar nästa bil.
 
+## Uppdatera från en tidigare version
+
+**1.1.2** behåller alla 56 poster. Guiden kontrollerar nu Leonida Outfitters i steg 3. Välj **Installationshjälp** om filer saknas, installera separat via aVIary och välj **Kontrollera igen**. Immersive använder butiker i spelet. Klädpaketet verifieras mot installationsprogrammets kontrollsummor.
+
+<details>
+<summary>🔄 Sju nya modversioner sedan 1.1.1</summary>
+
+- Home Invasions  0.4.0 → 0.5.0
+- Armor Over Jacket  1.1.1 → 1.2.0
+- Police Ecology Optimize  1.55 → 1.56
+- Real Florida Overhaul  3.2.1 → 3.2.3
+- VI-Stance  0.8.8-alpha.2 → 0.8.9-alpha.1
+- Vice Living  1.24 → 1.25
+- VISE  1.2.0 → 1.2.1
+
+</details>
+
+**Utan GitHub-konto** får du hela den nya zippen direkt från Buffa. Packa upp den i en ny mapp och behåll den gamla tills du testat. Gör en separat kopia av sparfilerna. Importera koden från den nya guiden och granska vilka versioner aVIary föreslår innan du installerar. Kontrollera särskilt redan installerade moddar. Kör sedan guiden igen för att återställa valda anpassningar som en uppdatering kan ha ersatt. Läs ändringslistan innan du tar bort något. En import garanterar inte att äldre moddar försvinner.
+
+**Med tillgång till det privata projektet** kan GitHub CLI kontrollera om en ny utgåva finns. Hämta zippen från Releases och följ samma steg. Programmet ersätter inga filer automatiskt vid start.
+
+[Versionskod för 1.1.2](AVIARY-LIST.txt) · [Öppna samma urval med senaste versionerna i aVIary](https://aviary.at/open/?list=z2eNpdU0uy1DAMvEvWaMPyrbkFxULjaGIxjuWS5YRAcXckz7wC3mZK3VLaPfr8WurytnyhO45iy6fl5qigNg9lefu64MbcgUbLoozO4jCBIjKLsT4gE_cJyIwUepbWuG7B8IO6Yc8R-9e1w03QTtFHhx2VawgmVDD1ZBMNnZX7NrhThMqHS4EcpNkNOkVoe6SoblwJooL8a67QT2zdM3dkhZOtUp-Qt2yQyrg52IpLQZK9obpOjfc2QzgYtCUHOT5OUk0lXsuExwUnhUZA2Qm4HthZan8R3QjXiMfqf6riRuroO6YH2XQOqLsE9yCVTjXsF5LKKwKmJGPaeGd2MSqhvZOyFZ7lO6uK99auQjPHPSyAUit4OVHRvBFwZ-0GjbRLDdafc7L4CMCn1nB2pGFd0dsfr3ppIxtsIdKkcCKgJEW2C6QZ7_yT_maUfEi1E3giaCUsLu-b4cb_GVLwvhScYBsx9Atu3o7P8fNf1nTUR1jSayVvbUylzvb5Fp3gjGXyZdskinqjxP7gSRgu4DYuvJXwYfiD4dXAgBkN9IDC95nN9BwpJptzMBHYR8ruatt8Xk4dvo0hFuJeH1UHZU7OvHodDnxNuPqSs-hHCHMVPpJxDC9ScWV5hn4TNdEz9qtTPHl9Qu9xnEMvRO2dKPMG3lFDS3mCeSGHlBFtYh_58u33H5FwV6A)
+
+Länken innehåller ett fast urval av moddar och kan ge andra versioner än de som guiden kontrollerar. Den synkar inte framtida tillägg eller borttagningar. Använd i första hand koden i guiden.
+
 ## Kom igång
 
 1. **Packa upp hela zippen** och starta `Buffas Modpack.exe`. Öppna **Favoriter & modlista** för en snabb genomgång.
@@ -52,7 +77,7 @@
 
 ## Modlista
 
-**56 poster i version 1.1.1** · [Ren textlista](Modlista.txt) · [Importkod](AVIARY-LIST.txt)
+**56 poster i version 1.1.2** · [Ren textlista](Modlista.txt) · [Importkod](AVIARY-LIST.txt)
 
 Öppna en kategori för att se vad varje mod gör. De populäraste ligger först i varje grupp enligt aVIarys katalog den 29 december 2026. Klicka på namnet för att besöka skaparen.
 
@@ -63,7 +88,7 @@
 | --- | --- | --- |
 | [Homestead](https://git.gtahub.st/seven/homestead) | Köp och möblera bostäder och garage, skaffa husdjur och parkera vid hemmet. | 0.5.3 |
 | [PandaMart](https://github.com/Leering/PandaMart) | Handla bland annat fordon, garage och verksamheter i en butiksapp. | 8 |
-| [Vice Living](https://github.com/pictoe/vice-living) | Köp fastigheter, möbler, bilar och företag via mobilen. | 1.24 |
+| [Vice Living](https://github.com/pictoe/vice-living) | Köp fastigheter, möbler, bilar och företag via mobilen. | 1.25 |
 | [Leonida Motels](https://github.com/sjackp/leonida-motels) | Hyr rum med säng och garderob på fyra motell. | 0.8.2 |
 | [Leonida Account](https://github.com/wnonymoux-rgb/leonida-account) | Sätt in och ta ut pengar på banken eller fyll på BuckMe. | 1.0 |
 | [Better Shopping](https://github.com/clock-worked/better-shopping) | Se vilka plagg du redan äger när du handlar kläder. | 1.1.0 |
@@ -77,7 +102,7 @@
 
 | Modd | Vad gör den? | Version |
 | --- | --- | --- |
-| [VI-Stance](https://github.com/embrayage/VI-Stance) | Justera höjd och hjul på bilar och motorcyklar och spara modellprofiler. | 0.8.8-alpha.2 |
+| [VI-Stance](https://github.com/embrayage/VI-Stance) | Justera höjd och hjul på bilar och motorcyklar och spara modellprofiler. | 0.8.9-alpha.1 |
 | [Brian's Boatworks & Marina](https://github.com/sjackp/brians-boatworks-marina) | Registrera, reparera, lackera och förvara båtar vid Brians marina. | 2.0.2 |
 | [Realistic Trunks](https://github.com/Tokochev23/realistic-trunks) | Anpassar bagageutrymmet efter bilmodellens verkliga lastvolym. | 1.0.2 |
 | [Car Sleep](https://github.com/eeoonf/ViceCarSleep) | Sov i bilens baksäte och välj när du vill vakna. | 0.1.1 |
@@ -101,7 +126,7 @@
 | [Mission Replay](https://github.com/bwcon/vice-mission-replay) | Spela om avklarade berättelseuppdrag från början eller en vald del. | 1.8.1 |
 | [Taxi Leonida](https://github.com/v3ry/taxi-leonida) | Kör taxi och lås upp svårare körningar. | 1.9.0 |
 | [Vehicle Missions](https://github.com/KingofKFCJamal/Vehicle-Missions-GTA6) | Kör sidouppdrag som polis, ambulansförare, taxichaufför, bussförare eller matbud. | 1.74 |
-| [Home Invasions](https://github.com/CrumbleCode/home-invasions) | Bryt dig in i bebodda hus från VI Interiors och undvik att bli upptäckt. | 0.4.0 |
+| [Home Invasions](https://github.com/CrumbleCode/home-invasions) | Bryt dig in i bebodda hus från VI Interiors och undvik att bli upptäckt. | 0.5.0 |
 | [RydeME Partner](https://github.com/diskondire/RydeME-Partner) | Kör passagerare, samla betyg och stig i nivå som förare. | 0.6.2 |
 
 </details>
@@ -112,7 +137,7 @@
 | Modd | Vad gör den? | Version |
 | --- | --- | --- |
 | [Agii's Euphoria](https://github.com/Agnaren/agiis-euphoria) | Ger personer fler kroppsliga reaktioner på slag, skott och kollisioner. | 7.6.4 |
-| [Police Ecology Optimize](https://github.com/Frost-Flash/PoliceEcologyOptimize) | Låter polisen jaga och gripa andra personer som begår brott. | 1.55 |
+| [Police Ecology Optimize](https://github.com/Frost-Flash/PoliceEcologyOptimize) | Låter polisen jaga och gripa andra personer som begår brott. | 1.56 |
 | [Realistic Guns by Back2Back](https://github.com/FnafguyBE/realistic-guns-by-back2back) | Ger vapen avståndsberoende ljud, verkliga namn och krutrök. | 11.25 |
 | [Fair Witness](https://github.com/PrometheusOW/FairWitness) | Låter vittnen och polis väga in vem som startade ett slagsmål. Experimentell. | 0.1.2 |
 | [Auto Loot](https://git.gtahub.st/AllTooSloppy/auto-loot) | Plocka automatiskt upp föremål när du går över en kropp. | 0.1.1 |
@@ -132,7 +157,7 @@
 | [Glove Compartment](https://github.com/sjackp/glove-compartment) | Välj bland fler än hundra par handskar i garderoben. | 2.1.2 |
 | [Too Much Baggage](https://github.com/sjackp/Too-Much-Baggage) | Välj en förvaringsväska per klädsel i garderoben. | 2.1.2 |
 | [Hair Control](https://github.com/Vausito/hair-control) | Sätt upp eller släpp ut håret på Lucia och Jason. | 1.1.0 |
-| [Armor Over Jacket](https://github.com/kAly-59/armor-over-jacket) | Behåll jackan på när du tar på dig skyddsväst. | 1.1.1 |
+| [Armor Over Jacket](https://github.com/kAly-59/armor-over-jacket) | Behåll jackan på när du tar på dig skyddsväst. | 1.2.0 |
 
 </details>
 
@@ -142,7 +167,7 @@
 | Modd | Vad gör den? | Version |
 | --- | --- | --- |
 | [VarIable Weather Everywhere](https://github.com/Adstar123/VarIable-Weather-Everywhere) | Ger fler väderomslag, med regn, stormar och enstaka orkaner. | 0.2.4 |
-| [Real Florida Overhaul](https://github.com/ZBGC/Real-Florida-Overhaul) | Byter ut bland annat ortsnamn, skyltar och butiker mot motsvarigheter från Florida. | 3.2.1 |
+| [Real Florida Overhaul](https://github.com/ZBGC/Real-Florida-Overhaul) | Byter ut bland annat ortsnamn, skyltar och butiker mot motsvarigheter från Florida. | 3.2.3 |
 | [VI Interiors](https://github.com/CrumbleCode/vi-interiors-win) | Öppnar tidigare stängda byggnader, bland annat bostäder, hotell och en kyrka. | 0.7.1-win.16 |
 | [VI Interiors: 147 More Homes](https://github.com/CrumbleCode/vi-interiors-win/releases/tag/homes) | Utökar VI Interiors med 147 bostäder, varav 17 har övervåning. | 1.2.0 |
 | [VI Interiors: Shops](https://github.com/CrumbleCode/vi-interiors-win/releases/tag/shops) | Öppnar 32 lokaler i Key Lento, bland annat butiker, barer och restauranger. | 1.2.0 |
@@ -168,7 +193,7 @@
 
 | Modd | Vad gör den? | Version |
 | --- | --- | --- |
-| [VISE](https://github.com/letilav0/VISE) | Laddar tillägg och Luau-skript som andra moddar använder. | 1.2.0 |
+| [VISE](https://github.com/letilav0/VISE) | Laddar tillägg och Luau-skript som andra moddar använder. | 1.2.1 |
 | [Kerosene](https://github.com/ACDevkit/Kerosene) | Samlar verktyg för karaktärer, fordon, kläder och teleportering i en meny. | 0.15.0-alpha |
 | [Vice Patch](https://github.com/HexAbyss/vice-patch) | Samlar buggfixar och mindre förbättringar för Vodka. | 1.3.0 |
 | [Meritline](https://github.com/iamdopamine/Meritline) | Visar prestationer och följer dina framsteg under spelets gång. | 1.8.2 |
@@ -185,7 +210,7 @@
 
 ## Kortkommandon
 
-Gäller **1.1.1 med Buffas förval**. Tabellen kombinerar guidens ändringar med moddarnas dokumenterade standardknappar. Egna inställningar kan skilja sig. **RS / LS** betyder att du trycker in höger eller vänster spak. **—** betyder att ingen separat genväg är bekräftad.
+Gäller **1.1.2 med Buffas förval**. Tabellen kombinerar guidens ändringar med moddarnas dokumenterade standardknappar. Egna inställningar kan skilja sig. **RS / LS** betyder att du trycker in höger eller vänster spak. **—** betyder att ingen separat genväg är bekräftad.
 
 > [!IMPORTANT]
 > **F3** är tilldelad både HUD Manager och Evail. **M** används också av Vehicle Missions efter en signal med tutan. **6–7** kan överlappa mellan Evail och Fair Witness. Kontrollera vilken funktion som är aktiv i situationen.

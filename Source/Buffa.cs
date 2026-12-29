@@ -30,7 +30,7 @@ public class Buffa {
  static BitmapImage Art(string n){
  var i=new BitmapImage();using(var f=Resource(n)){i.BeginInit();i.CacheOption=BitmapCacheOption.OnLoad;i.StreamSource=f;i.EndInit();}i.Freeze();return i;
  }
- const string release="1.1.1";
+ const string release="1.1.2";
  const string releases="https://github.com/Buffa0/GTA-VI-Buffas-Modpack/releases/latest";
  string status="wait";
  public static bool Newer(string tag){
@@ -96,8 +96,27 @@ public class Buffa {
  if(backup!=""){rows.Add("");rows.Add("Backup   "+backup);}
  Popup(L("Kontrollrapport","Check report"),string.Join("\r\n",rows));
  }
+ string LeoStatus(){
+  string s=plan.leo=="ok"?L("klädpaket verifierat","clothing pack verified")+" ("+plan.leoFiles+")"+plan.leoEdition:
+   plan.leo=="missing"?L("saknas","not found"):plan.leo=="partial"?L("filer saknas","files missing"):
+   plan.leo=="path"?L("annan spelmapp","different game folder"):plan.leo=="different"?L("ändrade paketfiler","changed pack files"):L("kan inte verifieras","could not verify");
+  return "Leonida Outfitters   ·   "+s;
+ }
+ void OutfittersPanel(){
+  Line(LeoStatus(),6,16,plan.leo=="ok"?mint:"#FFD194",true);
+  if(plan.leo=="ok")return;
+  Line(L("Valfri separat installation. Du kan fortsätta utan den.","Optional separate installation. You can continue without it."),5,14);
+  var row=new StackPanel{Orientation=Orientation.Horizontal};
+  var help=B(L("Installationshjälp","Setup guide"),(o,e)=>Popup("Leonida Outfitters",LeoStatus()+"\n\n"+L(
+   "1. Stäng spelet. Låt den här guiden vara öppen.\n\n2. Öppna aVIary och välj samma Vodka-installation som här.\n\n3. Sök efter Leonida Outfitters. Välj Install om den saknas. Om den redan finns, kontrollera först vald spelmapp och version. Kör vid behov om moddens eget installationsprogram. Ha cirka 3 GB ledigt.\n\n4. Välj Immersive för att handla i butiker som i Buffas spel. Välj menyvarianten om du vill ha Wardrobe Studio i pausmenyn. Vänta tills installationen är klar.\n\n5. Stäng aVIary och välj Kontrollera igen här. Om kontrollen inte lyckas, granska spelmappen och installationsloggen. Guiden ändrar inga Leo-filer.",
+   "1. Close the game. Keep this wizard open.\n\n2. Open aVIary and select the same Vodka installation as here.\n\n3. Search for Leonida Outfitters. Choose Install if missing. If already installed, check the game folder and version first. Rerun its installer if necessary. Allow about 3 GB free.\n\n4. Choose Immersive for in-store shopping like Buffa, or the menu edition for Wardrobe Studio in the pause menu. Wait for setup to finish.\n\n5. Close aVIary and click Check again here. If verification fails, check the game directory and setup log. The wizard leaves Outfitters files untouched.")+"\n\n"+game));
+  row.Children.Add(help);
+  var again=B(L("Kontrollera igen","Check again"),async(o,e)=>{try{await Work(false);}catch(Exception ex){Error(ex);}});
+  again.Margin=new Thickness(10,0,0,0);row.Children.Add(again);
+  body.Children.Add(row);
+ }
  string summary(){return L("Matchar ","Matched ")+plan.okCount+" / "+plan.reference.Count+L("     Saknas ","     Missing ")+plan.missing+L("     Avviker ","     Different ")+plan.changed+L("     Extra ","     Extra ")+plan.extras;}
- string hooks(){return "PandaMart   "+(plan.pandaMissing==0?L("alla filer finns","all files present"):plan.pandaMissing+L(" filer saknas"," missing files"))+"\nVISE + ViceHook.dll   "+Match(plan.rootHook)+"\nmods\\ViceHook.dll   "+Match(plan.hook);}
+ string hooks(){return LeoStatus()+"\nPandaMart   "+(plan.pandaMissing==0?L("alla filer finns","all files present"):plan.pandaMissing+L(" filer saknas"," missing files"))+"\nVISE + ViceHook.dll   "+Match(plan.rootHook)+"\nmods\\ViceHook.dll   "+Match(plan.hook);}
  string Match(bool ok){return ok?L("matchar","match"):L("kontrollera version och placering","check version and location");}
  string why(){return L("EatMe får nya knappar. Heavy Weight flyttas till plugins om rätt version finns i mods. Perpetuity får ändrade kontroller och notiser. The Contractor får ändrade kontroller och förklädnader avstängda. aVIary kan därför visa saknade eller ändrade filer. Repair kan ångra dessa val. Granska andra varningar separat.","EatMe gets new controls. Heavy Weight moves to plugins if the expected version is in mods. Perpetuity gets custom controls and notices. The Contractor gets custom controls and disables disguises. aVIary may flag missing or changed files. Repair can undo these choices. Review other warnings separately.");}
  void Error(Exception e){busy=false;MessageBox.Show(w,Translate(e.Message),"GTA VI · Buffa’s Modpack",MessageBoxButton.OK,MessageBoxImage.Warning);if(page>0&&!finished){page=1;plan=null;}Draw();}
@@ -136,8 +155,8 @@ public class Buffa {
  DockPanel.SetDock(btn,Dock.Right);row.Children.Add(btn);var group=new StackPanel();group.Children.Add(T(L("Buffa  ·  56 moddar","Buffa  ·  56 mods"),19,"White",true));group.Children.Add(T("AVIARY-LIST:eyJhdm…",14));row.Children.Add(group);Box(row);
  Line(L("1.   Öppna My mods → Import i aVIary.","1.   Open My mods → Import in aVIary."),6);
  Line(L("2.   Klistra in med Ctrl + V och granska listan.","2.   Paste with Ctrl + V and review the list."),6);
- Line(L("3.   Importera, kör sedan Leonida Outfitters separat (3 GB).\n4.   Stäng spelet och aVIary.","3.   Import. Install Leonida Outfitters separately in aVIary (3 GB free).\n4.   Close the game and aVIary."),13);
- Note(L("Windows har tidigare flaggat vise-vfs.asi på Buffas dator. Behåll VISE 1.2.0 om du redan har den. Avbryt vid säkerhetsvarning.","Windows previously flagged vise-vfs.asi on Buffa’s PC. Keep VISE 1.2.0 if already installed. Stop if a security warning appears."));
+ Line(L("3.   Importera. Steg 3 kontrollerar Leonida Outfitters separat.\n4.   Stäng spelet och aVIary.","3.   Import. Step 3 checks Leonida Outfitters separately.\n4.   Close the game and aVIary."),13);
+ Note(L("Windows har tidigare flaggat vise-vfs.asi på Buffas dator. Avbryt vid säkerhetsvarning.","Windows previously flagged vise-vfs.asi on Buffa’s PC. Stop if a security warning appears."));
  }else if(page==1){
  Line(L("Välj mappen som innehåller båda filerna nedan. Du kan också klistra in sökvägen.","Select the folder containing both files below, or paste its path."),14);
  Box(T("vodka-continued.exe     +     vise_core.dll",17,"White",true));
@@ -147,7 +166,7 @@ public class Buffa {
  pick.HorizontalAlignment=HorizontalAlignment.Left;body.Children.Add(pick);
  Line("",0);Line(L("Kontrollen läser filer utan att ändra dem. Sparfiler och grafikinställningar lämnas orörda.","The check only reads files. Saves and graphics settings are left untouched."),6,15);
  }else if(page==2){
- Line(summary(),6,14,mint,true);
+ OutfittersPanel();Line(summary(),6,14,mint,true);
  Line(L("Alla val är förvalda. Avmarkera det du vill hoppa över.","All options are selected. Uncheck any you want to skip."),4,15);
  var names=L("Heavy Weight · kontrollera och flytta till plugins vid behov|Heavy Weight · Stuffed Belly på, viktupplåsning av|Kerosene · tillägg på, ta bort Clean Rec, Ghost, Noclip och förstapersonstangenten|Evail · F3-menyn och fordonsknapparna 1–7|Native First Person · synfält 99°|VI Interiors · dölj husikoner, folk på, 80 % låst|VarIableWeather · på|The Contractor · stäng av förklädnader|No Witnesses · 0.3.5|The Contractor · liggande med LS + styrkors ned|Perpetuity · F2, RS + LB och flyttade notiser|Kroppar kan upptäckas|Övervakningskameror kan se brott|Korta notiser om vittnen och mobilanvändning|EatMe · M för att äta, Shift + M för att kasta|EatMe · RS + styrkors vänster för att äta","Heavy Weight · check and move to plugins if needed|Heavy Weight · Stuffed Belly on, weight unlock off|Kerosene · enable addons, clear Clean Rec, Ghost, Noclip and first-person keys|Evail · F3 menu and vehicle keys 1–7|Native First Person · 99° field of view|VI Interiors · hide house icons, people on, 80% locked|VarIableWeather · on|The Contractor · disable disguises|No Witnesses · 0.3.5|The Contractor · prone with LS + D-pad down|Perpetuity · F2, RS + LB and repositioned notices|Bodies can be discovered|Security cameras can detect crimes|Brief witness and phone notices|EatMe · M to eat, Shift + M to discard|EatMe · RS + D-pad left to eat").Split('|');
  var sub=new StackPanel{Margin=new Thickness(25,0,0,0),IsEnabled=flags[8]};foreach(int i in new[]{0,1,2,3,4,5,6,7,8,11,12,13,14,15,9,10}){int j=i;var box=new CheckBox{Content=names[j],IsChecked=flags[j]};box.Click+=(o,e)=>{flags[j]=box.IsChecked==true;if(j==8)sub.IsEnabled=flags[8];};(j>=11&&j<=13?sub:body).Children.Add(box);if(j==8)body.Children.Add(sub);}

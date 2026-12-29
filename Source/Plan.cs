@@ -41,7 +41,9 @@ public class Plan {
  public static string Code(){
   var c=File.ReadAllText(dir+"AVIARY-LIST.txt").Trim();
   if(!c.StartsWith("AVIARY-LIST:"))throw new Exception("Fel format");
-  var l=json.Deserialize<Export>(Encoding.UTF8.GetString(Convert.FromBase64String(c.Substring(12))));
+  var encoded=c.Substring(12).Replace('-','+').Replace('_','/');
+  encoded=encoded.PadRight(encoded.Length+(4-encoded.Length%4)%4,'=');
+  var l=json.Deserialize<Export>(Encoding.UTF8.GetString(Convert.FromBase64String(encoded)));
   if(l.aviary_modlist!=1 || l.mods.Select(x=>x.id).Distinct().Count()!=56 || l.mods.Length!=56 || l.mods.Any(x=>new[]{"native-quit","diamond-casino","open-all-interiors","vicehustling","vi-emotes"}.Contains(x.id)))throw new Exception("Kontrollera importlistan");
   return c;
  }
@@ -59,17 +61,57 @@ public class Plan {
     if((File.Exists(q)||Directory.Exists(q))&&(File.GetAttributes(q)&FileAttributes.ReparsePoint)!=0)throw new Exception("Länkad sökväg "+q);
   return p;
  }
+ public string leo="unknown",leoEdition="";
+ public int leoFiles;
+ public sealed class OutfitState {public string edition{get;set;}public string game{get;set;}public Dictionary<string,string> installed{get;set;}}
+ public sealed class Paths {public string gameDir{get;set;}}
+ public sealed class Launcher {public Paths paths{get;set;}}
+ public void CheckOutfitters(){
+  leo="unknown";leoFiles=0;leoEdition="";
+  try{
+   var state=Full(@"mods\WardrobeStudio-setup-state.json");
+   var parts=new[]{@"plugins\WardrobeStudio.asi",@"plugins\WardrobeStudio.ini",@"mods\WardrobeStudioArchives.dll"};
+   int found=parts.Count(rel=>{var p=Full(rel);return File.Exists(p)&&new FileInfo(p).Length>0;});
+   if(!File.Exists(state)){leo=found==0?"missing":"unknown";return;}
+   if(found!=parts.Length){leo="partial";return;}
+   var setup=json.Deserialize<OutfitState>(File.ReadAllText(state));
+   if(setup==null||setup.installed==null)return;
+   if(setup.edition=="immersive")leoEdition=" · Immersive";
+   var config=json.Deserialize<Launcher>(File.ReadAllText(Full("launcher-config.json")));
+   if(config==null||config.paths==null)return;
+   var dir=config.paths.gameDir;
+   if(String.IsNullOrEmpty(dir)||!Regex.IsMatch(dir,@"^[a-zA-Z]:[\\/]")||!Directory.Exists(dir))return;
+   var root=Path.GetFullPath(dir).TrimEnd('\\');
+   if(String.IsNullOrEmpty(setup.game)||!String.Equals(root,Path.GetFullPath(setup.game).TrimEnd('\\'),StringComparison.OrdinalIgnoreCase)){leo="path";return;}
+   const string prefix="<game>/pack/wardrobe000/";
+   if(!setup.installed.ContainsKey(prefix+"content.xml")||!setup.installed.ContainsKey(prefix+"setup2.xml"))return;
+   var pack=Path.Combine(root,@"pack\wardrobe000");
+   foreach(var kv in setup.installed){
+    if(!kv.Key.StartsWith(prefix,StringComparison.Ordinal))continue;
+    var name=kv.Key.Substring(prefix.Length);
+    if(!Regex.IsMatch(name,@"^[a-zA-Z0-9_./-]+$")||name.Contains("..")||name.StartsWith("/"))return;
+    var path=Path.GetFullPath(Path.Combine(pack,name));
+    if(!path.StartsWith(pack+"\\",StringComparison.OrdinalIgnoreCase))return;
+    if(!File.Exists(path)){leo="partial";return;}
+    for(string p=path;p!=root;p=Path.GetDirectoryName(p))if((File.GetAttributes(p)&FileAttributes.ReparsePoint)!=0)return;
+    if(!String.Equals(FileHash(path),kv.Value,StringComparison.OrdinalIgnoreCase)){leo="different";return;}
+    leoFiles++;
+   }
+   leo="ok";
+  }catch(Exception){leo="unknown";}
+ }
  public void Compare(){
+  CheckOutfitters();
   int ok=0,read=0;Dependencies();
   foreach(var r in reference){
-   progress(5+(++read)*85/reference.Count);var h=FileHash(Full(r.Key));if(h==r.Value){ok++;continue;}
+   progress(5+(++read)*85/reference.Count);var h=FileHash(Full(r.Key));if(h==r.Value||(r.Key==@"scripts\eatme.luau"&&h=="BA72AAAE36FFDFE1F18777EF2B80AEBAA7F6421364D54DEFC9E59AE156897545")||(r.Key==@"scripts\no_witnesses.luau"&&h=="749D0FFEBAFAAA3C8CC74E0B5D1D62BE6597855D294524B1A8D109EAF33866DF")){ok++;continue;}
    if(h==null)missing++;else changed++;messages.Add((h==null?"Saknas    ":"Avviker    ")+r.Key);
   }
   foreach(var d in new[]{"mods","plugins","scripts","packages"}){
    if(!Directory.Exists(Full(d)))continue;
    var files=d=="packages"?Directory.GetDirectories(Full(d)).Select(p=>Path.Combine(p,"vise.mod.json")).Where(File.Exists):
      Directory.GetFiles(Full(d)).Where(p=>Regex.IsMatch(p,d=="mods"?@"\.(asi|dll)$":d=="plugins"?@"\.asi$":@"\.luau$",RegexOptions.IgnoreCase));
-   foreach(var f in files){string rel=f.Substring(game.Length+1);if(!reference.ContainsKey(rel)){extras++;messages.Add("Extra    "+rel);}}
+   foreach(var f in files){string rel=f.Substring(game.Length+1);if(!reference.ContainsKey(rel)&&!rel.Equals(@"scripts\vi_stance.luau",StringComparison.OrdinalIgnoreCase)){extras++;messages.Add("Extra    "+rel);}}
   }
   okCount=ok;progress(95);
  }
