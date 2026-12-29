@@ -1,0 +1,39 @@
+-- Buffa 1.1.0, 2026-12-29. GPL-3.0-or-later. Read-only witness notices.
+local toast = { last = -100.0, stop = -1.0, poll = 0.0, label = "", seen = {} :: {[string]:number}, phone = {} :: {[string]:boolean} }
+local function watchWitness(p: string)
+    if toast.seen[p] ~= nil then return end
+    toast.seen[p] = clock
+    if clock - toast.last > 3 then
+        toast.last, toast.stop, toast.label = clock, clock+2, "WITNESSED"
+    end
+end
+local function checkPhone()
+    if clock < toast.poll then return end
+    toast.poll = clock+0.25
+    for p,start in toast.seen do
+        if clock-start > 18 or not table.find(witnesses,p) or not valid(p) or not yes("ENTITY::DOES_ENTITY_EXIST","h->b",p) or down(p) then
+            toast.seen[p],toast.phone[p] = nil,nil
+        elseif toast.phone[p] ~= true then
+            local using = yes("PED::IS_PED_RUNNING_MOBILE_PHONE_TASK","h,b->b",p,false)
+            if using and toast.phone[p] == false then
+                toast.stop,toast.label,toast.last = clock+2.5,"WITNESS ON PHONE",clock
+            end
+            toast.phone[p] = using
+        end
+    end
+end
+local function showNotice()
+    local ui = (vise :: any).ui
+    if not ui or not ui.on_hud then return end
+    ui.on_hud(function()
+        if clock>=toast.stop or not settings.enabled then return end
+        pcall(function()
+            local w,h = ui.viewport_size()
+            local a = math.min(1,(toast.stop-clock)*3)
+            local x,y = w*0.055,h*0.715
+            ui.draw_rect(x,y,220,34,0.04,0.05,0.07,0.72*a,6)
+            ui.draw_text(x+12,y+6,toast.label,1,0.84,0.55,a)
+        end)
+    end)
+end
+pcall(showNotice)

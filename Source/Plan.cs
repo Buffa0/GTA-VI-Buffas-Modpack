@@ -42,7 +42,7 @@ public class Plan {
   var c=File.ReadAllText(dir+"AVIARY-LIST.txt").Trim();
   if(!c.StartsWith("AVIARY-LIST:"))throw new Exception("Fel format");
   var l=json.Deserialize<Export>(Encoding.UTF8.GetString(Convert.FromBase64String(c.Substring(12))));
-  if(l.aviary_modlist!=1 || l.mods.Select(x=>x.id).Distinct().Count()!=55 || l.mods.Length!=55 || l.mods.Any(x=>new[]{"native-quit","diamond-casino","open-all-interiors","vicehustling","vi-emotes"}.Contains(x.id)))throw new Exception("Kontrollera importlistan");
+  if(l.aviary_modlist!=1 || l.mods.Select(x=>x.id).Distinct().Count()!=56 || l.mods.Length!=56 || l.mods.Any(x=>new[]{"native-quit","diamond-casino","open-all-interiors","vicehustling","vi-emotes"}.Contains(x.id)))throw new Exception("Kontrollera importlistan");
   return c;
  }
  public Plan(string g){
@@ -126,15 +126,34 @@ public class Plan {
    var bytes=File.ReadAllBytes(dir+@"NoWitnesses\no_witnesses.luau");
    if(Hash(bytes)!=reference[witness])throw new IOException("No Witnesses checksum");
    var original=Encoding.UTF8.GetString(bytes);
+   var notice=File.ReadAllText(dir+@"NoWitnesses\notice.txt").Replace("\r\n","\n").TrimEnd()+"\n";
+   var alerted=original.Replace("local function add_witness(ped: string)",notice+"local function add_witness(ped: string)").Replace("table.insert(witnesses, ped)","table.insert(witnesses, ped)\n        watchWitness(ped)").Replace("    check_witnesses(ped, wanted)","    check_witnesses(ped, wanted)\n    pcall(checkPhone)");
+   if(Hash(Encoding.UTF8.GetBytes(alerted))!="749D0FFEBAFAAA3C8CC74E0B5D1D62BE6597855D294524B1A8D109EAF33866DF")throw new IOException("Notice checksum");
    bool known=false;
-   for(int mask=0;mask<4;mask++){
-    var variant=original.Replace("bodies = true, cameras = true","bodies = "+((mask&1)!=0?"true":"false")+", cameras = "+((mask&2)!=0?"true":"false"));
+   for(int mask=0;mask<8;mask++){
+    var variant=((mask&4)!=0?alerted:original).Replace("bodies = true, cameras = true","bodies = "+((mask&1)!=0?"true":"false")+", cameras = "+((mask&2)!=0?"true":"false"));
     var data=Encoding.UTF8.GetBytes(variant);
     if(Hash(data)==current)known=true;
-    if(mask==(flags.Length<13?3:((flags[11]?1:0)+(flags[12]?2:0))))bytes=data;
+    if(mask==(flags.Length<13?3:((flags[11]?1:0)+(flags[12]?2:0)+(flags.Length>13&&flags[13]?4:0))))bytes=data;
    }
    if(known||current==null||current=="DC7964FF28852B4B736C62751D86463295C82B9F430A4374E8262B2376C0AD53"||current=="EEB19F61EABCC51001939F98B7FB6C1BEFBAD10243C0B67A1BE4CD3CCCB8C984")Add(witness,bytes,current);
    else if(current!=reference[witness])messages.Add("Annan version / Other version: "+witness);
+  }
+  if(flags.Length>14 && flags[14]){
+   const string keys=@"scripts\lib\eatme_keys.luau";
+   var keyHash=FileHash(Full(keys));
+   if(keyHash=="FD151E380BC889FF95F46C846F85D58A7DB719E6728B148B31A61C4541268D6B")Add(keys,Encoding.UTF8.GetBytes(File.ReadAllText(Full(keys)).Replace("eat = \"F6\"","eat = \"M\"")),keyHash);
+   else if(keyHash==null||!File.ReadAllText(Full(keys)).Contains("eat = \"M\""))messages.Add("EatMe · M skipped / hoppades över");
+  }
+  if(flags.Length>15 && flags[15]){
+   const string food=@"scripts\eatme.luau";
+   var baseHash=FileHash(Full(food));
+   if(baseHash=="436299240EB1E081E0BB1D2E933E3E41B18980113D67F0B964BE038AAA63F2B6"){
+    var updated=File.ReadAllText(Full(food)).Replace("if vise.input.just_pressed(KEY_EAT) then","if not page.open and not phone_open() and vise.input.pad_is_down and vise.input.pad_just_pressed and vise.input.pad_is_down(\"RS\") and vise.input.pad_just_pressed(\"DPAD_LEFT\") then\n        eat_next()\n    elseif vise.input.just_pressed(KEY_EAT) then");
+    var data=Encoding.UTF8.GetBytes(updated);
+    if(Hash(data)!="BA72AAAE36FFDFE1F18777EF2B80AEBAA7F6421364D54DEFC9E59AE156897545")throw new IOException("EatMe checksum");
+    Add(food,data,baseHash);
+   }else if(baseHash!="BA72AAAE36FFDFE1F18777EF2B80AEBAA7F6421364D54DEFC9E59AE156897545")messages.Add("EatMe · RS skipped / hoppades över");
   }
   var processed=new HashSet<string>();foreach(var p in json.Deserialize<Patch[]>(File.ReadAllText(dir+"Andringar.json"))){
    int idx=Array.IndexOf(new[]{"no_witnesses.luau","contractor_moves.luau","InPerpetuity.luau"},p.name);
