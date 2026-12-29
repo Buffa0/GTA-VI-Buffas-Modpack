@@ -1,0 +1,162 @@
+[
+  {
+    "name": "contractor_moves.luau",
+    "before": "E2986D0989B9041BCC2CFDF4AF98C28D0F0A841B48529195523231DDA3821E25",
+    "after": "B61C3FE4EDB6D14C7E907549D646801328F7114B382F82735A8B3F135CE912C1",
+    "edits": [
+      {
+        "at": 13,
+        "remove": 1,
+        "lines": [
+          "--   PRONE         Unbound (or LS + D-PAD DOWN): lie down; the same again to get up. Crawl with the stick."
+        ]
+      },
+      {
+        "at": 55,
+        "remove": 2,
+        "lines": [
+          "\tprone_key = {},                  -- controller only",
+          "\tprone_pad = { 0xD1, 0xCC },      -- LS + D-PAD DOWN"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "InPerpetuity.luau",
+    "before": "68B6E53E908E11705300DD809DDB53682309EB48BC5E224FDF5998511ACA2DC7",
+    "after": "87778480F40ACC06307C9995A957C8C2A9FBB6FBCBDF07EEC3186369CB75835F",
+    "edits": [
+      {
+        "at": 2388,
+        "remove": 1,
+        "lines": [
+          "-- Keep gang notices away from the driving HUD. Retain the original notice limit.",
+          "local gangCards,otherCards={},{}",
+          "for i=1,math.min(Display.noticeCount,#notices)do",
+          "local card=notices[i]",
+          "if card.signal==\"War\" or card.signal==\"Planned\" or card.title==\"Turf war\" then",
+          "table.insert(gangCards,card)",
+          "else",
+          "table.insert(otherCards,card)",
+          "end",
+          "end",
+          "if #gangCards>0 then",
+          "Notices.draw(gangCards,Display.noticeCount,36,face,width,rect,line,label,paragraph,badge,",
+          "function(w,offset,h,opacity,dx)",
+          "left=sw-(w+29-dx)*scale",
+          "top=(offset-h)*scale",
+          "alpha=opacity",
+          "reserve(left,top,h*scale)",
+          "end)",
+          "end",
+          "if #otherCards>0 then",
+          "Notices.draw(otherCards,Display.noticeCount,bottom,face,width,rect,line,label,paragraph,badge,"
+        ]
+      },
+      {
+        "at": 2395,
+        "remove": 0,
+        "lines": [
+          "end\r"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "InPerpetuity.luau",
+    "before": "6EBB018FAAE1D2E90D3CB1A17E4BD53B8CD57A243BE738BF81D3C06268128C62",
+    "after": "87778480F40ACC06307C9995A957C8C2A9FBB6FBCBDF07EEC3186369CB75835F",
+    "edits": [
+      {
+        "at": 0,
+        "remove": 1,
+        "lines": [
+          "-- Perpetuity 0.5.16 | GTA VI story mode | R3 + LB or F2 (default)"
+        ]
+      },
+      {
+        "at": 19,
+        "remove": 1,
+        "lines": [
+          "wars=true,encounters=true,bank=true,key=\"F2\",padOpen=true,"
+        ]
+      },
+      {
+        "at": 2388,
+        "remove": 1,
+        "lines": [
+          "-- Keep gang notices away from the driving HUD. Retain the original notice limit.",
+          "local gangCards,otherCards={},{}",
+          "for i=1,math.min(Display.noticeCount,#notices)do",
+          "local card=notices[i]",
+          "if card.signal==\"War\" or card.signal==\"Planned\" or card.title==\"Turf war\" then",
+          "table.insert(gangCards,card)",
+          "else",
+          "table.insert(otherCards,card)",
+          "end",
+          "end",
+          "if #gangCards>0 then",
+          "Notices.draw(gangCards,Display.noticeCount,36,face,width,rect,line,label,paragraph,badge,",
+          "function(w,offset,h,opacity,dx)",
+          "left=sw-(w+29-dx)*scale",
+          "top=(offset-h)*scale",
+          "alpha=opacity",
+          "reserve(left,top,h*scale)",
+          "end)",
+          "end",
+          "if #otherCards>0 then",
+          "Notices.draw(otherCards,Display.noticeCount,bottom,face,width,rect,line,label,paragraph,badge,"
+        ]
+      },
+      {
+        "at": 2395,
+        "remove": 0,
+        "lines": [
+          "end\r"
+        ]
+      },
+      {
+        "at": 6650,
+        "remove": 1,
+        "lines": [
+          "rt.blocked=\"Press \"..padInput.keyName..\" or R3 + LB to restart from the last mod save.\""
+        ]
+      }
+    ]
+  },
+  {
+    "name": "lib/inperpetuity_content.luau",
+    "before": "B12E95A4197744EDE1A0ED7BDC8F1498C6706E96DA13513B506BAA9AF3F1AC5E",
+    "after": "C64D40668B8813825A3FD68A189B8DA91EC9478F26F97FE60F56F2908087E6FE",
+    "edits": [
+      {
+        "at": 3794,
+        "remove": 1,
+        "lines": [
+          "local c={key=cfg.key,keyName=cfg.key,hotkeys={cfg.key,\"Page Down\"}}"
+        ]
+      },
+      {
+        "at": 3925,
+        "remove": 1,
+        "lines": [
+          "if cfg.padOpen then sample(\"LB\",3,false)sample(\"RS\",nil,car)end"
+        ]
+      },
+      {
+        "at": 3957,
+        "remove": 1,
+        "lines": [
+          "local chord=c.labels().stick..\" + LB\""
+        ]
+      },
+      {
+        "at": 3984,
+        "remove": 1,
+        "lines": [
+          "local a,b=\"LB\",\"RS\""
+        ]
+      }
+    ]
+  }
+]

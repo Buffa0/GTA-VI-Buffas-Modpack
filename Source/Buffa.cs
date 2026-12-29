@@ -1,0 +1,139 @@
+using System;
+using System.IO;
+using System.Collections.Generic;
+using System.Linq;
+using System.Globalization;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Markup;
+using System.Windows.Shapes;
+using System.Reflection;
+using System.Diagnostics;
+using Forms=System.Windows.Forms;
+using Path=System.IO.Path;
+
+public class Buffa {
+ public Window w; public bool english; public int page;
+ public string game="",backup="";public Plan plan; public bool busy,finished;
+ public bool[] flags=Enumerable.Repeat(true,11).ToArray();
+ bool copied;
+ T UI<T>(string name)where T:FrameworkElement{return (T)w.FindName(name);}
+ string L(string sv,string en){return english?en:sv;}
+ static Brush C(string s){return (Brush)new BrushConverter().ConvertFromString(s);}
+ StackPanel body; Button next,back,detail;
+ const string mint="#65EDDA",dim="#B8C2DC",navy="#202B47";
+ static Stream Resource(string n){return Assembly.GetExecutingAssembly().GetManifestResourceStream(n);}
+ static BitmapImage Art(string n){
+ var i=new BitmapImage();using(var f=Resource(n)){i.BeginInit();i.CacheOption=BitmapCacheOption.OnLoad;i.StreamSource=f;i.EndInit();}i.Freeze();return i;
+ }
+ public Buffa(){
+ english=CultureInfo.CurrentUICulture.TwoLetterISOLanguageName!="sv";
+ using(var f=Resource("App.xaml"))w=(Window)XamlReader.Load(f);
+ w.Width=Math.Min(1100,SystemParameters.WorkArea.Width*.97);w.Height=Math.Min(754,SystemParameters.WorkArea.Height*.97);
+ w.MinWidth=Math.Min(800,w.Width);w.MinHeight=Math.Min(560,w.Height);
+ UI<Image>("stitch").Source=Art("Stitch.png");UI<Image>("logo").Source=Art("Logo.png");
+ body=UI<StackPanel>("content");next=UI<Button>("next");back=UI<Button>("back");detail=UI<Button>("detail");
+ UI<Button>("keys").Click+=(o,e)=>Popup(L("Kortkommandon","Key bindings"),L(
+ "Buffas förval · förutsätter att respektive ändring har installerats\n\nF3                  Evail · fordonsmeny\n1–7                Helljus, varningsblinkers, fönster, baklucka,\n                       motorhuv, lås och motor\nF2                  Perpetuity\nRS + LB          Perpetuity · tryck in höger spak och håll LB\nLS + ↓            The Contractor · vänster spak och styrkors ned\n\nVodka Continued 1.1.2 · kan variera med egen profil\n\nF8                  Växla kameracentrering i fordon\nF11                Prestandavarningar\n\nKerosene · genvägen för förstaperson stängs av.\nNative First Person behåller sina egna kontroller.",
+ "Buffa defaults · requires the corresponding changes to be installed\n\nF3                  Evail · vehicle menu\n1–7                High beams, hazards, windows, trunk,\n                       hood, locks and engine\nF2                  Perpetuity\nRS + LB          Perpetuity · right stick click and LB\nLS + ↓            The Contractor · left stick click and D-pad down\n\nVodka Continued 1.1.2 · custom profiles may differ\n\nF8                  Cycle vehicle camera auto-center\nF11                Performance alerts\n\nKerosene · first-person shortcut disabled.\nNative First Person keeps its own controls."));
+ UI<Button>("sv").Click+=(o,e)=>{english=false;Draw();};UI<Button>("en").Click+=(o,e)=>{english=true;Draw();};
+ next.Click+=async(o,e)=>{try{if(finished){w.Close();return;}if(page==0){page++;Draw();}else if(page==1){await Work(false);}else if(page==2){plan.Build(flags);page++;Draw();}else if(plan.pending.Count==0){finished=true;Draw();}else if(MessageBox.Show(w,L("Godkänn ändringarna i ","Apply the changes in ")+game+"?\n"+L("En säkerhetskopia skapas först.","A backup will be created first."),"Buffas Modpack",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes)await Work(true);}catch(Exception ex){Error(ex);}};
+ back.Click+=(o,e)=>{if(finished){OpenFolder();return;}if(page==0)Mods();else{page=page==3?1:page-1;plan=null;Draw();}};
+ detail.Click+=(o,e)=>{if(page==0)OpenWeb();else if(page==1)Mods();else Report();};
+ w.Closing+=(o,e)=>{e.Cancel=busy;};Draw();
+ }
+ void OpenFolder(){try{if(Directory.Exists(backup))Process.Start("explorer.exe","\""+backup+"\"");}catch(Exception e){Error(e);}}
+ void OpenWeb(){try{Process.Start(new ProcessStartInfo("https://aviary.at/"){UseShellExecute=true});}catch(Exception e){Error(e);}}
+ TextBlock T(string s,int size=16,string col=dim,bool bold=false){return new TextBlock{Text=s,Foreground=C(col),FontSize=size,FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,TextWrapping=TextWrapping.Wrap,LineHeight=size*1.38,VerticalAlignment=VerticalAlignment.Center};}
+ void Line(string s,int gap=10,int size=16,string color=dim,bool bold=false){var t=T(s,size,color,bold);t.Margin=new Thickness(0,0,6,gap);body.Children.Add(t);}
+ Border Box(UIElement child,bool warn=false){var b=new Border{Background=C(warn?"#332A2C":"#1E2945"),CornerRadius=new CornerRadius(14),BorderThickness=new Thickness(1),BorderBrush=C(warn?"#684F43":"#344463"),Padding=new Thickness(18,14,18,14),Margin=new Thickness(0,4,5,14),Child=child};body.Children.Add(b);return b;}
+ void Note(string s){Box(T(s,14,"#FFDAA5"),true);}
+ Button B(string s,RoutedEventHandler h){var b=new Button{Content=s,VerticalAlignment=VerticalAlignment.Center};b.Click+=h;return b;}
+ void Popup(string title,string text){
+ var dialog=new Window{Owner=w,Width=Math.Min(740,w.ActualWidth),Height=Math.Min(580,w.ActualHeight),Title=title,Background=C("#11172C"),WindowStartupLocation=WindowStartupLocation.CenterOwner};
+ dialog.Content=new TextBox{Text=text,IsReadOnly=true,Background=C("#11172C"),Foreground=C("#EBF1FF"),BorderThickness=new Thickness(0),Padding=new Thickness(23),TextWrapping=TextWrapping.Wrap,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,FontFamily=new FontFamily("Segoe UI"),FontSize=16};dialog.ShowDialog();
+ }
+ void Mods(){try{Popup("Buffa  /  aVIary",File.ReadAllText(Plan.dir+"Modlista.txt"));}catch(Exception e){Error(e);}}
+ void Report(){
+ string heading=L("Kontroll före ändringar","Pre-installation check");
+ var rows=new List<string>{heading,game,"",summary(),hooks(),"",L("aVIarys filvarningar","aVIary file warnings"),why(),"",L("Jämförelse och planerade ändringar","Comparison and planned changes")};
+ rows.AddRange(plan.messages.Select(Translate));
+ if(backup!=""){rows.Add("");rows.Add("Backup   "+backup);}
+ Popup(L("Kontrollrapport","Check report"),string.Join("\r\n",rows));
+ }
+ string summary(){return L("Matchar ","Matched ")+plan.okCount+" / "+plan.reference.Count+L("     Saknas ","     Missing ")+plan.missing+L("     Avviker ","     Different ")+plan.changed+L("     Extra ","     Extra ")+plan.extras;}
+ string hooks(){return "PandaMart   "+(plan.pandaMissing==0?L("alla filer finns","all files present"):plan.pandaMissing+L(" filer saknas"," missing files"))+"\nVISE + ViceHook.dll   "+Match(plan.rootHook)+"\nmods\\ViceHook.dll   "+Match(plan.hook);}
+ string Match(bool ok){return ok?L("matchar","match"):L("kontrollera version och placering","check version and location");}
+ string why(){return L("Heavy Weight flyttas till plugins om rätt version finns i mods. Perpetuity får ändrade kontroller och notiser. The Contractor får ändrade kontroller och förklädnader avstängda. aVIary kan därför visa saknade eller ändrade filer. Repair kan ångra dessa val. Granska andra varningar separat.","Heavy Weight moves to plugins if the expected version is in mods. Perpetuity gets custom controls and notices. The Contractor gets custom controls and disables disguises. aVIary may flag missing or changed files. Repair can undo these choices. Review other warnings separately.");}
+ void Error(Exception e){busy=false;MessageBox.Show(w,Translate(e.Message),"Buffas Modpack",MessageBoxButton.OK,MessageBoxImage.Warning);if(page>0&&!finished){page=1;plan=null;}Draw();}
+ async Task Work(bool apply){
+ busy=true;Draw(); var bar=new ProgressBar{Minimum=0,Maximum=100,Height=10,Background=C(navy),Foreground=C(mint),BorderThickness=new Thickness(0)};
+ var label=T("0 %",18,mint,true);label.Margin=new Thickness(0,15,0,0);body.Children.Add(bar);body.Children.Add(label);
+ var reporter=new Progress<int>(v=>{bar.Value=v;label.Text=v+" %";});
+ Action<int> progress=n=>((IProgress<int>)reporter).Report(n);
+ if(apply){plan.progress=progress;backup=await Task.Run(()=>plan.Apply());finished=true;}
+ else{plan=await Task.Run(()=>{var p=new Plan(game);p.progress=progress;p.Compare();return p;});page=2;}
+ busy=false;Draw();
+ }
+ public void Draw(){
+ body.Children.Clear();UI<ScrollViewer>("scroller").ScrollToHome();
+ var nav=UI<UniformGrid>("nav");nav.Children.Clear();
+ var stages=L("Import|Spelmapp|Kontroll|Godkänn","Import|Game folder|Check|Approve").Split('|');
+ for(int i=0;i<4;i++){var p=new StackPanel{Margin=new Thickness(0,0,8,0)};var c=i<=page?mint:"#3A4563";p.Children.Add(new Border{Height=4,Background=C(c),CornerRadius=new CornerRadius(2),Margin=new Thickness(0,0,0,9)});p.Children.Add(T((i<page||finished?"✓":(i+1).ToString())+"   "+stages[i],14,i<=page?mint:dim,true));nav.Children.Add(p);}
+ UI<Button>("keys").Content=L("Kortkommandon","Key bindings");UI<TextBlock>("langtitle").Text=L("Språk","Language");
+ foreach(string lang in new[]{"sv","en"}){var b=UI<Button>(lang);bool active=(lang=="en")==english;b.Background=C(active?mint:navy);b.Foreground=C(active?"#102138":"White");b.IsEnabled=!busy;}
+ UI<TextBlock>("step").Text=finished?L("SLUTRAPPORT","SUMMARY"):L("STEG 0","STEP 0")+(page+1)+"   /   04";
+ UI<TextBlock>("title").Text=finished?L("Kontrollen är klar","Check complete"):busy?(page==1?L("Kontrollerar filer","Checking files"):L("Installerar och verifierar","Installing and verifying")):L("Importera i aVIary|Välj din spelmapp|Kontrollera dina val|Godkänn ändringarna","Import into aVIary|Select your game folder|Review your choices|Approve changes").Split('|')[page];
+ back.Content=finished?L("Öppna backup","Open backup"):page==0?L("Visa modlistan","View mod list"):page==3?L("Ny kontroll","Check again"):L("←  Tillbaka","←  Back");
+ detail.Content=page==0?L("Hämta aVIary  ↗","Get aVIary  ↗"):page==1?L("Modlista","Mod list"):L("Detaljer","Details");
+ next.Content=finished?L("Stäng","Close"):page==3&&plan.pending.Count==0?L("Visa resultat","View results"):L("Fortsätt  →|Kontrollera  →|Sammanfatta  →|Godkänn och installera","Continue  →|Check files  →|Review changes  →|Approve and install").Split('|')[page];
+ next.IsEnabled=!busy&&(page!=1||game!="");back.IsEnabled=!busy&&(!finished||backup!="");detail.IsEnabled=!busy;
+ if(busy){Line(page==1?L("Jämför dina filer och kontrollerar beroenden.","Comparing files and checking dependencies."):L("Säkerhetskopierar originalen, tillämpar valen och verifierar resultatet.","Backing up originals, applying changes and verifying the result."));return;}
+ if(finished){
+ Line("✓  "+plan.pending.Count+L(" filändringar verifierade"," file changes verified"),12,20,mint,true);
+ if(backup!="")Box(T(L("Säkerhetskopia\n","Backup\n")+backup,15));
+ Line(L("Kontroll före installationen","Before installation"),5,15,"White",true);Line(summary(),8,14);Line(hooks(),8,14);
+ Line(L("Kontrollera avvikelser under Detaljer. Starta spelet för att testa moddarna.","Review differences under Details. Start the game to test your mods."),4,14);return;
+ }
+ if(page==0){
+ Line(L("Kopiera Buffas lista. Slutför importen i aVIary och fortsätt sedan här.","Copy Buffa’s list. Finish importing in aVIary, then continue here."),15);
+ var row=new DockPanel();var btn=B(copied?L("✓ Kopierad","✓ Copied"):L("Kopiera kod","Copy code"),(o,e)=>{try{var code=Plan.Code();Clipboard.SetText(code);copied=true;Draw();}catch(Exception err){MessageBox.Show(Translate(err.Message)+"\nAVIARY-LIST.txt");}});
+ DockPanel.SetDock(btn,Dock.Right);row.Children.Add(btn);var group=new StackPanel();group.Children.Add(T(L("Buffa  ·  55 moddar","Buffa  ·  55 mods"),19,"White",true));group.Children.Add(T("AVIARY-LIST:eyJhdm…",14));row.Children.Add(group);Box(row);
+ Line(L("1.   Öppna My mods → Import i aVIary.","1.   Open My mods → Import in aVIary."),6);
+ Line(L("2.   Klistra in med Ctrl + V och granska listan.","2.   Paste with Ctrl + V and review the list."),6);
+ Line(L("3.   Importera och stäng sedan spelet och aVIary.","3.   Import, then close the game and aVIary."),13);
+ Note(L("Windows har tidigare flaggat vise-vfs.asi på Buffas dator. Behåll VISE 1.2.0 om du redan har den. Avbryt vid säkerhetsvarning.","Windows previously flagged vise-vfs.asi on Buffa’s PC. Keep VISE 1.2.0 if already installed. Stop if a security warning appears."));
+ }else if(page==1){
+ Line(L("Välj mappen som innehåller båda filerna nedan. Du kan också klistra in sökvägen.","Select the folder containing both files below, or paste its path."),14);
+ Box(T("vodka-continued.exe     +     vise_core.dll",17,"White",true));
+ var input=new TextBox{Text=game,FontSize=16,Padding=new Thickness(12),Background=C("#0D1325"),Foreground=C("White"),CaretBrush=C(mint),BorderBrush=C("#3B4865"),Margin=new Thickness(0,4,5,12)};
+ input.TextChanged+=(o,e)=>{game=input.Text.Trim().Trim('"');next.IsEnabled=game.Length>0;};body.Children.Add(input);
+ var pick=B(L("Bläddra…","Browse…"),(o,e)=>{using(var f=new Forms.FolderBrowserDialog{ShowNewFolderButton=false,Description=L("Välj din Continued-mapp","Select your Continued folder")}){if(f.ShowDialog()==Forms.DialogResult.OK)input.Text=f.SelectedPath;}});
+ pick.HorizontalAlignment=HorizontalAlignment.Left;body.Children.Add(pick);
+ Line("",0);Line(L("Kontrollen läser filer utan att ändra dem. Sparfiler och grafikinställningar lämnas orörda.","The check only reads files. Saves and graphics settings are left untouched."),6,15);
+ }else if(page==2){
+ Line(summary(),6,14,mint,true);
+ Line(L("Alla val är förvalda. Avmarkera det du vill hoppa över.","All options are selected. Uncheck any you want to skip."),4,15);
+ var names=L("Heavy Weight · kontrollera och flytta till plugins vid behov|Heavy Weight · Stuffed Belly på, viktupplåsning av|Kerosene · tillägg på, ta bort Clean Rec, Ghost, Noclip och förstapersonstangenten|Evail · F3-menyn och fordonsknapparna 1–7|Native First Person · synfält 99°|VI Interiors · dölj husikoner, folk på, 80 % låst|VarIableWeather · på|The Contractor · stäng av förklädnader|No Witnesses · 0.3.5 utan vittnesindikator|The Contractor · liggande med LS + styrkors ned|Perpetuity · F2, RS + LB och flyttade notiser","Heavy Weight · check and move to plugins if needed|Heavy Weight · Stuffed Belly on, weight unlock off|Kerosene · enable addons, clear Clean Rec, Ghost, Noclip and first-person keys|Evail · F3 menu and vehicle keys 1–7|Native First Person · 99° field of view|VI Interiors · hide house icons, people on, 80% locked|VarIableWeather · on|The Contractor · disable disguises|No Witnesses · 0.3.5 without witness overlay|The Contractor · prone with LS + D-pad down|Perpetuity · F2, RS + LB and repositioned notices").Split('|');
+ for(int i=0;i<names.Length;i++){int j=i;var box=new CheckBox{Content=names[j],IsChecked=flags[j]};box.Click+=(o,e)=>flags[j]=box.IsChecked==true;body.Children.Add(box);}
+ }else{
+ Line(plan.pending.Count+L(" planerade filändringar"," planned file changes"),7,19,mint,true);
+ Line(hooks(),8,15);
+ Note(L("Varför varnar aVIary?\n","Why might aVIary warn me?\n")+why());
+ Line(L("Öppna Detaljer för att granska sökvägar och val som hoppas över. En säkerhetskopia skapas innan några filer ändras.","Open Details to review paths and skipped options. A backup is created before files change."),5,15);
+ }
+ }
+ public string Translate(string s){
+ if(!english)return s;
+ var pairs=new[]{"Fel format|Invalid format","Kontrollera importlistan|Check the import list","Välj spelmappen.|Select your game folder.","Välj mappen med vodka-continued.exe och vise_core.dll.|Select the folder with vodka-continued.exe and vise_core.dll.","Fel sökväg|Invalid path","Länkad sökväg|Linked path","Saknas, hoppas över|Missing, skipped","Saknas eller annan version|Missing or different version","Saknas    |Missing    ","Avviker    |Different    ","Filen ändrades under kontrollen.|File changed during the scan.","Flytta från|Move from","Lägg till|Add","Ändra    |Change    ","Ingen entydig rad|No unique match for","Heavy Weight kräver Kerosene i plugins.|Heavy Weight needs Kerosene in plugins.","Två HeavyWeight.asi. Kontrollera i aVIary.|Two HeavyWeight.asi files. Check aVIary.","Heavy Weight saknas.|Heavy Weight is missing.","Ofullständiga resurser. Kontrollera Heavy Weight i aVIary.|Incomplete resources. Check Heavy Weight in aVIary.","Annan Heavy Weight-version. Flytt hoppas över.|Different Heavy Weight version. Move skipped.","Fel kontrollsumma|Checksum mismatch","Inga ändringar valda.|No changes selected.","Stäng spelet först.|Close the game first.","Backupmappen finns redan.|Backup folder already exists.","Kontrollera igen. Filen ändrades|Run the check again. File changed","Fel i säkerhetskopia|Backup error","Ändrad fil|Changed file","Verifieringsfel|Verification failed","Ändringar återställda.|Changes rolled back.","Kontrollera |Check "};
+ foreach(var pair in pairs){var z=pair.Split('|');s=s.Replace(z[0],z[1]);}return s;
+ }
+ [STAThread] public static void Main(){
+ try{var app=new Application();var ui=new Buffa();app.Run(ui.w);}
+ catch(Exception e){MessageBox.Show(e.Message,"Buffas Modpack");}
+ }
+}

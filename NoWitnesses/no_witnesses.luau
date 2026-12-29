@@ -1,0 +1,1160 @@
+--!strict
+-- No Witnesses 0.3.5, SilentProvider244, GPL-3.0-or-later.
+-- The game already lets people report what they saw. What it lacks is the case where nobody did: a
+-- silent kill of an officer brings stars at once. While you hold a silenced weapon or go for someone
+-- with your hands or a blade, and nobody but your target sees you, this script takes you out of the game's own witness check. As soon as
+-- someone does see you, it steps aside and the game decides as always.
+
+local LOG = "[NoWitnesses] "
+local PEDS = 1 -- entity types for _GET_ENTITIES_NEAR_POINT
+local OBJECTS = 3
+local CAMERA_SIGHT = 30.0
+-- Models are known by a 64-bit hash, which VISE hands over as text.
+local camera_models: { [string]: boolean } = {}
+for _, name in { "_01a", "_01b", "_02a", "_03a", "_04a", "_04b", "_05a", "_06a", "_07a", "_07b", "_07c", "_08a", "_09a", "_10a", "_12a", "_residential_01a" } do
+    camera_models[vise.mm3_64("prop_am_cctv_camera" .. name)] = true
+end
+camera_models[vise.mm3_64("prop_am_cctv_camprison_01a")] = true
+camera_models[vise.mm3_64("le_led_cctv_camera_02a")] = true
+local HULK = vise.mm3_64("cs_kyle_monster") -- the body Hulk Mode puts you in
+local SCAN = 0.15 -- seconds between two looks at the people around you
+local WINDOW = 3.0 -- a silenced shot counts as "just now" for this long
+local LOUD = 60.0 -- after a loud shot nothing is taken back for this long
+local WITNESS_TIME = 60.0 -- how long a witness can still be silenced before the report
+local TARGET_TIME = 1.5 -- a target that survives longer than this is a witness too
+local MELEE_TIME = 4.0 -- the same for an attack by hand or blade, which takes longer
+local AFTER = 20.0 -- how long after an attack officers who turn on you are looked for
+local REPORT = 6.0 -- an officer who fights you this long has called it in
+local REPORT_STARS = 2
+local FIND = 25.0 -- how close an officer has to be to notice a body
+local SCENE = 40.0 -- how close to the body you look suspicious with a gun out
+local SEARCH = 90.0 -- how long they search
+local REACH = 3.5 -- how close a melee target has to be
+local AHEAD = 0.17 -- cosine of 80 degrees: how far to the side people notice you
+local ZERO = string.rep("\0", 16)
+
+local settings = { enabled = true, sight = 50, bodies = true, cameras = true, log = false }
+
+local clock = 0.0
+local me: string? = nil
+local covered: string? = nil -- the ped the game's switch is set for
+local cover_at = 0.0
+local next_scan = 0.0
+local next_state = 0.0
+local allowed = false
+local seers: { string } = {} -- everyone but the target who sees you, from the last look
+local aimed: string? = nil
+local aimed_until = 0.0
+local hit_first: { [string]: number } = {} -- target -> time of the first silenced shot at it
+local by_hand: { [string]: boolean } = {} -- targets attacked by hand or blade
+local victim: string? = nil -- who you are fighting right now
+local victim_until = 0.0
+local quiet_at = -1000.0
+local quiet_open = false -- a clean shot whose traces are still to be removed
+local loud_at = -1000.0
+local wanted_before = -1 -- stars one tick ago, -1 unknown
+local given_at = -1000.0 -- another mod is about to set stars
+local witnesses: { string } = {}
+local witness_until = -1000.0
+local was_shooting = false
+local attack_at = -1000.0 -- your last quiet attack
+local alarm: { [string]: number } = {} -- officers fighting you after it -> since when
+local report_at = -1000.0
+local report_tries = 0
+type Search = { x: number, y: number, z: number, body: string, till: number, look: number, seen: number?, cops: { [string]: { walking: boolean, at: number } }, count: number }
+type Finder = { ped: string, body: string, since: number, known: boolean }
+local bodies: { { ped: string, at: number } } = {}
+local known_body: { [string]: boolean } = {}
+local body_turn = 0
+local finder: Finder? = nil
+local search: Search? = nil
+local next_scene = 0.0
+local cameras: { string } = {}
+local is_camera: { [string]: boolean } = {}
+local models_at = 0.0
+local next_cameras = 0.0
+local cameras_told = 0
+local camera_met = false -- the first one goes to the log
+local filmed = false -- a camera has you in sight right now
+local filmed_at = -1000.0 -- the last attack a camera saw
+local noise_at = -1000.0 -- the last loud shot
+local stars_told = 0
+local stars_off = false
+local scene_cleared = 0
+local scene_clear_at = -1000.0
+local late_at = -1000.0 -- when somebody not on the list of witnesses last saw you after an attack
+local seen_at = -1000.0 -- the last attack somebody saw and could still report
+local level_before = -1 -- stars one frame ago, -1 unknown
+local rose_at = -1000.0 -- when they last came up from none
+local rose_fighting = false -- an officer was already fighting you then
+local was_on = false
+local scene_seen_at = -1000.0 -- an officer last saw you with a gun out or at the body
+local free = false -- no mission or cutscene, you are up
+local suit = false -- the Iron Man mod says its suit is on
+local super = false -- Iron Man or the Hulk right now: nothing you do is quiet
+local cleared = 0
+local clear_at = -1000.0
+local warned: { [string]: boolean } = {}
+local target_buf = buffer.create(16)
+local weapon_buf = buffer.create(16)
+
+local function say(text: string)
+    vise.log(string.format("%s[%.1f] %s", LOG, clock, text))
+end
+local function detail(text: string)
+    if settings.log then
+        say(text)
+    end
+end
+
+local function call(name: string, sig: string, ...: any): (boolean, any, any, any)
+    local ok, a, b, c = pcall(vise.native.call, name, sig, ...)
+    if not ok and not warned[name] then
+        warned[name] = true
+        say("command failed: " .. name .. ": " .. tostring(a))
+    end
+    return ok, a, b, c
+end
+local function yes(name: string, sig: string, ...: any): boolean
+    local ok, r = call(name, sig, ...)
+    return ok and (r == true or r == 1)
+end
+local function valid(ped: any): boolean
+    return type(ped) == "string" and ped ~= ZERO and vise.native.handle_valid(ped)
+end
+local function down(ped: string): boolean
+    return yes("ENTITY::IS_ENTITY_DEAD", "h->b", ped) or yes("PED::IS_PED_INCAPACITATED", "h->b", ped)
+end
+
+-- The game's switch "this person has no witnesses". It is read when someone nearby would become one.
+local function cover(ped: string?)
+    if covered ~= nil and covered ~= ped then
+        if valid(covered) then
+            call("LAW::_SUPPRESS_WITNESSES_FOR_PED", "h,b->", covered, false)
+        end
+        covered = nil
+        detail("cover off")
+    end
+    if ped ~= nil and (covered == nil or clock - cover_at > 1.0) then
+        if covered == nil then
+            detail("cover on")
+        end
+        call("LAW::_SUPPRESS_WITNESSES_FOR_PED", "h,b->", ped, true)
+        covered = ped
+        cover_at = clock
+    end
+end
+
+local function forget_shot()
+    quiet_open = false
+    quiet_at = -1000.0
+end
+-- Getting into a car: nothing more to hide, but reports and searches go on.
+local function pause()
+    cover(nil)
+    forget_shot()
+    hit_first = {}
+    by_hand = {}
+    victim = nil
+    seers = {}
+    aimed = nil
+    wanted_before = -1 -- whatever is there when the mod carries on was there before
+end
+local function reset()
+    pause()
+    witnesses = {}
+    alarm = {}
+    attack_at = -1000.0
+end
+
+-- Off in missions and cutscenes, in vehicles and when you are down. An unknown state counts as off.
+local function may_run(ped: string): (boolean, boolean)
+    local ok, mission = call("VISE::_IS_MISSION_ACTIVE", "->b")
+    if not ok or mission == true or mission == 1 then
+        return false, false
+    end
+    if yes("ANIMSCENE::_IS_CUTSCENE_PLAYING", "->b") or down(ped) then
+        return false, false
+    end
+    return true, not super and not yes("PED::IS_PED_IN_ANY_VEHICLE", "h,b,b,b->b", ped, false, false, false)
+end
+local function has_powers(ped: string): boolean
+    if suit then
+        return true
+    end
+    local ok, model = call("ENTITY::GET_ENTITY_MODEL", "h->u64", ped)
+    return ok and model == HULK
+end
+
+local CROWD = 80 -- the most people read from one query
+local function collect(x: number, y: number, z: number, radius: number, out: { string }, known: { [string]: boolean }): boolean
+    local okc, set = call("ITEMSETS::CREATE_ITEMSET", "b->i32", true)
+    if not okc or type(set) ~= "number" then
+        return false
+    end
+    local full = false
+    if call("ENTITY::_GET_ENTITIES_NEAR_POINT", "v3,f32,i32,i32->i32", x, y, z, radius, set, PEDS) then
+        local oks, size = call("ITEMSETS::GET_ITEMSET_SIZE", "i32->i32", set)
+        local count = if oks and type(size) == "number" then size else 0
+        full = count >= CROWD
+        for i = 0, math.min(count, CROWD) - 1 do
+            local oki, item = call("ITEMSETS::GET_INDEXED_ITEM_IN_ITEMSET", "i32,i32->i32", i, set)
+            if oki then
+                local okp, ped = call("MISC::_GET_PED_FROM_INDEXED_ITEM", "i32->h", item)
+                if okp and valid(ped) and not known[ped] then
+                    known[ped] = true
+                    table.insert(out, ped)
+                end
+            end
+        end
+    end
+    call("ITEMSETS::DESTROY_ITEMSET", "i32->", set)
+    return full
+end
+local function near(x: number, y: number, z: number, radius: number): { string }
+    local out: { string } = {}
+    local known: { [string]: boolean } = {}
+    -- In a crowd one query leaves people out: look again closer in, so nobody beside you is missed.
+    if collect(x, y, z, radius, out, known) and collect(x, y, z, radius * 0.5, out, known) then
+        collect(x, y, z, radius * 0.25, out, known)
+    end
+    return out
+end
+
+local function sees(ped: string, player: string, x: number, y: number, z: number): boolean
+    local ok, px, py, pz = call("ENTITY::GET_ENTITY_COORDS", "h,b->v3", ped, true)
+    if not ok or type(px) ~= "number" then
+        return false
+    end
+    local dx, dy, dz = x - px, y - py, z - pz
+    local dist = math.sqrt(dx * dx + dy * dy + dz * dz)
+    if dist > settings.sight then
+        return false
+    end
+    local okf, fx, fy = call("ENTITY::GET_ENTITY_FORWARD_VECTOR", "h->v3", ped)
+    local flat = math.sqrt(dx * dx + dy * dy)
+    if okf and type(fx) == "number" and flat > 0.5 and (fx * dx + fy * dy) / flat < AHEAD then
+        return false
+    end
+    if not yes("PED::IS_PED_HUMAN", "h->b", ped) or down(ped) then
+        return false
+    end
+    if not yes("PED::_IS_PED_A_COP", "h->b", ped) then
+        -- People see less far than officers. Those placed by a script (your crew, a crowd) stay out of it.
+        if dist > settings.sight * 0.7 or yes("ENTITY::IS_ENTITY_A_MISSION_ENTITY", "h->b", ped) then
+            return false
+        end
+    end
+    return yes("ENTITY::HAS_ENTITY_CLEAR_LOS_TO_ENTITY", "h,h,b,b->b", ped, player, true, false)
+end
+
+-- Held from behind or in the middle of a stealth kill: in no position to call anyone.
+local function held(ped: string): boolean
+    return yes("PED::GET_PED_IS_BEING_GRAPPLED", "h->b", ped) or yes("PED::IS_PED_BEING_STEALTH_KILLED", "h->b", ped)
+end
+
+local function add_witness(ped: string)
+    seen_at = clock -- outlasts the list, which is emptied as soon as stars come up
+    witness_until = clock + WITNESS_TIME
+    if table.find(witnesses, ped) == nil then
+        table.insert(witnesses, ped)
+    end
+end
+
+-- Other scripts can listen for this (the adapted Bank Heist does).
+local function tell_seen(target: string?)
+    local cop = target ~= nil and valid(target) and yes("PED::_IS_PED_A_COP", "h->b", target)
+    local ev = (vise :: any).events
+    if type(ev) == "table" and type(ev.emit) == "function" then
+        pcall(ev.emit, "no_witnesses:seen", { cop = cop })
+    end
+end
+
+-- An officer who fights you knows about you, wherever he looks and even if he is your target.
+local function check_alarm(ped: string, player: string)
+    if alarm[ped] ~= nil or wanted_before > 0 or clock - attack_at > AFTER then
+        return
+    end
+    if yes("PED::_IS_PED_A_COP", "h->b", ped) and yes("PED::IS_PED_IN_COMBAT", "h,h->b", ped, player) and not down(ped) and not held(ped) then
+        alarm[ped] = clock
+        report_tries = 0
+        add_witness(ped)
+        tell_seen(ped)
+        say("an officer is on to you")
+    end
+end
+-- Whether such an officer is still up, other than the one you are dealing with right now.
+local function alarmed(): boolean
+    for ped in alarm do
+        local first = hit_first[ped]
+        if ped ~= aimed and not (first ~= nil and clock - first < (if by_hand[ped] then MELEE_TIME else TARGET_TIME)) then
+            return true
+        end
+    end
+    return false
+end
+local function witness_up(): boolean
+    for _, ped in witnesses do
+        if ped ~= aimed and valid(ped) and hit_first[ped] == nil and not down(ped) then
+            return true
+        end
+    end
+    return false
+end
+-- He calls it in unless you stop him in time, also when you have run off by then.
+local function check_report(player: string, wanted: number)
+    for ped, since in alarm do
+        if not valid(ped) or not yes("ENTITY::DOES_ENTITY_EXIST", "h->b", ped) or down(ped) then
+            alarm[ped] = nil
+        elseif held(ped) then
+            alarm[ped] = clock
+        elseif wanted == 0 and clock - since > REPORT and clock - report_at > 1.0 then
+            if report_tries >= 5 then
+                alarm[ped] = nil
+                attack_at = -1000.0
+                say("the report brought no stars")
+                continue
+            end
+            report_at = clock
+            report_tries += 1
+            forget_shot()
+            witnesses = {}
+            cover(nil)
+            if report_tries == 1 then
+                say("an officer got away with the report")
+            end
+            call("PLAYER::SET_PLAYER_WANTED_LEVEL", "h,i32->", player, REPORT_STARS)
+        end
+    end
+end
+
+-- Security cameras. One that works and has a clear line to you is a witness nobody can silence.
+local function camera_works(cam: string): boolean
+    return valid(cam) and yes("ENTITY::DOES_ENTITY_EXIST", "h->b", cam)
+        and not yes("OBJECT::HAS_OBJECT_BEEN_BROKEN", "h,b->b", cam, false)
+        and not yes("OBJECT::_HAS_OBJECT_BEEN_DAMAGED", "h->b", cam)
+end
+-- False when there were more objects than one query is read for.
+local function collect_cameras(x: number, y: number, z: number, radius: number): boolean
+    local okc, set = call("ITEMSETS::CREATE_ITEMSET", "b->i32", true)
+    if not okc or set == nil then
+        return true
+    end
+    local count = 0
+    if call("ENTITY::_GET_ENTITIES_NEAR_POINT", "v3,f32,i32,i32->i32", x, y, z, radius, set, OBJECTS) then
+        local oks, size = call("ITEMSETS::GET_ITEMSET_SIZE", "i32->i32", set)
+        count = if oks and type(size) == "number" then size else 0
+        for i = 0, math.min(count, 400) - 1 do
+            local oki, item = call("ITEMSETS::GET_INDEXED_ITEM_IN_ITEMSET", "i32,i32->i32", i, set)
+            local oke, ent = false, nil :: any
+            if oki and item ~= nil then
+                oke, ent = call("MISC::_GET_ENTITY_FROM_ITEM", "i32->h", item)
+            end
+            if oke and valid(ent) then
+                local known = is_camera[ent]
+                if known == nil then
+                    local okm, model = call("ENTITY::GET_ENTITY_MODEL", "h->u64", ent)
+                    known = okm and type(model) == "string" and camera_models[model] == true
+                    is_camera[ent] = known
+                end
+                if known and #cameras < 8 and table.find(cameras, ent) == nil then
+                    table.insert(cameras, ent)
+                end
+            end
+        end
+    end
+    call("ITEMSETS::DESTROY_ITEMSET", "i32->", set)
+    return count < 400
+end
+local function find_cameras(player: string)
+    next_cameras = clock + 1.0
+    if clock - models_at > 60 then
+        models_at = clock
+        is_camera = {}
+    end
+    cameras = {}
+    local ok, x, y, z = call("ENTITY::GET_ENTITY_COORDS", "h,b->v3", player, true)
+    if not ok or type(x) ~= "number" then
+        return
+    end
+    if not collect_cameras(x, y, z, CAMERA_SIGHT) then
+        collect_cameras(x, y, z, CAMERA_SIGHT * 0.5)
+    end
+    if #cameras ~= cameras_told then
+        cameras_told = #cameras
+        local text = string.format("%d camera(s) near", #cameras)
+        if #cameras > 0 and not camera_met then
+            camera_met = true
+            say(text)
+        else
+            detail(text)
+        end
+    end
+end
+local function on_camera(player: string): boolean
+    if not settings.cameras then
+        return false
+    end
+    if clock >= next_cameras then
+        find_cameras(player)
+    end
+    for _, cam in cameras do
+        -- Its origin can lie in the wall it hangs on, so either direction will do.
+        if camera_works(cam) and (yes("ENTITY::HAS_ENTITY_CLEAR_LOS_TO_ENTITY", "h,h,b,b->b", player, cam, true, false)
+            or yes("ENTITY::HAS_ENTITY_CLEAR_LOS_TO_ENTITY", "h,h,b,b->b", cam, player, true, false)) then
+            return true
+        end
+    end
+    return false
+end
+
+-- Every change of the stars goes to the log with what came before it.
+local function ago(at: number): string
+    return if at < -500 or clock - at > 600 then "-" else string.format("%.0f s ago", clock - at)
+end
+local function watch_stars(player: string)
+    local off = yes("PLAYER::_IS_WANTED_LEVEL_DISABLED", "h->b", player)
+    if off ~= stars_off then
+        stars_off = off
+        say(if off then "stars are switched off by another mod or the game" else "stars are possible again")
+    end
+    local ok, level = call("PLAYER::GET_PLAYER_WANTED_LEVEL", "h->i32", player)
+    if not ok or type(level) ~= "number" or level == stars_told then
+        return
+    end
+    local before = stars_told
+    stars_told = level
+    if level < before then
+        say(string.format("stars %d -> %d", before, level))
+        return
+    end
+    local fighting = 0
+    local okp, x, y, z = call("ENTITY::GET_ENTITY_COORDS", "h,b->v3", player, true)
+    if okp and type(x) == "number" then
+        for _, ped in near(x, y, z, 60) do
+            if ped ~= player and yes("PED::_IS_PED_A_COP", "h->b", ped) and not down(ped) and yes("PED::IS_PED_IN_COMBAT", "h,h->b", ped, player) then
+                fighting += 1
+            end
+        end
+    end
+    say(string.format("stars %d -> %d: report by this mod %s, quiet attack %s, loud shot %s, on camera %s, officers fighting you %d%s",
+        before, level, ago(report_at), ago(attack_at), ago(noise_at), ago(filmed_at), fighting, if search ~= nil then ", search under way" else ""))
+end
+
+local function look(player: string)
+    local out: { string } = {}
+    local ok, x, y, z = call("ENTITY::GET_ENTITY_COORDS", "h,b->v3", player, true)
+    if ok and type(x) == "number" then
+        local okp, partner = call("PLAYER::_GET_PARTNER_PED", "->h")
+        for _, ped in near(x, y, z, settings.sight) do
+            if ped ~= player and not (okp and ped == partner) then
+                check_alarm(ped, player)
+                local first = hit_first[ped]
+                local target = ped == aimed
+                if first ~= nil then
+                    target = clock - first < (if by_hand[ped] then MELEE_TIME else TARGET_TIME) or held(ped)
+                end
+                if not target and sees(ped, player, x, y, z) then
+                    table.insert(out, ped)
+                    if first ~= nil and wanted_before == 0 then
+                        if table.find(witnesses, ped) == nil then
+                            tell_seen(ped)
+                        end
+                        add_witness(ped) -- your target lived to tell
+                    end
+                end
+            end
+        end
+    end
+    seers = out
+    if #out > 0 and wanted_before == 0 and clock - attack_at < AFTER then
+        seen_at = clock -- also somebody who only turned round after the attack: stars may come from them
+        if clock - attack_at < WINDOW then
+            for _, ped in out do
+                add_witness(ped) -- caught you at it, even if they look away again
+            end
+        else
+            late_at = clock
+        end
+    end
+    filmed = on_camera(player)
+    for ped, first in hit_first do
+        if clock - first > WITNESS_TIME then
+            hit_first[ped] = nil
+            by_hand[ped] = nil
+        end
+    end
+end
+
+-- Who you are going for by hand or blade, if anyone, and whether the attack is under way.
+local function melee(player: string): (string?, boolean)
+    local ok, x, y, z = call("ENTITY::GET_ENTITY_COORDS", "h,b->v3", player, true)
+    if not ok or type(x) ~= "number" then
+        return nil, false
+    end
+    local grabbing = yes("PED::GET_PED_IS_GRAPPLING", "h->b", player)
+    local okt, foe = call("PED::GET_MELEE_TARGET_FOR_PED", "h->h", player)
+    if grabbing and not (okt and valid(foe)) then
+        for _, ped in near(x, y, z, REACH) do
+            local okg, by = call("PED::_GET_PED_GRAPPLER", "h->h", ped)
+            if okg and by == player then
+                okt, foe = true, ped
+                break
+            end
+        end
+    end
+    if not okt or not valid(foe) or foe == player then
+        return nil, false
+    end
+    local okf, fx, fy, fz = call("ENTITY::GET_ENTITY_COORDS", "h,b->v3", foe, true)
+    if not okf or type(fx) ~= "number" or math.sqrt((fx - x) ^ 2 + (fy - y) ^ 2 + (fz - z) ^ 2) > REACH then
+        return nil, false
+    end
+    return foe, grabbing
+        or yes("PED::IS_PED_PERFORMING_MELEE_ACTION", "h,i32,i32->b", player, 1, 0)
+        or yes("PED::IS_PED_BEING_STEALTH_KILLED", "h->b", foe)
+end
+
+-- A thrown knife "fires" too, but makes no more noise than a silenced weapon.
+local function blade(player: string): boolean
+    buffer.fill(weapon_buf, 0, 0)
+    return yes("WEAPON::GET_CURRENT_PED_WEAPON", "h,buf,i32,b->b", player, weapon_buf, 0, false)
+        and yes("WEAPON::IS_WEAPON_MELEE_WEAPON", "u32->b", buffer.readu32(weapon_buf, 0))
+end
+
+-- Not a car or a lamp.
+local function person(entity: any): boolean
+    return valid(entity) and yes("ENTITY::IS_ENTITY_A_PED", "h->b", entity)
+end
+local function sample_target(player: string, firing: boolean)
+    buffer.fill(target_buf, 0, 0)
+    local found: any = nil
+    if yes("PLAYER::GET_ENTITY_PLAYER_IS_FREE_AIMING_AT", "i32,buf->b", 0, target_buf) then
+        found = buffer.readstring(target_buf, 0, 16)
+    elseif yes("PLAYER::GET_PLAYER_TARGET_ENTITY", "i32,buf->b", 0, target_buf) then
+        found = buffer.readstring(target_buf, 0, 16) -- what the controller's aim assist locks on to
+    end
+    if not person(found) and firing and table.find(cameras, found) == nil then
+        local ok, ped = call("PED::GET_CURRENT_TARGET_FOR_PED", "h->h", player)
+        found = if ok then ped else nil
+    end
+    if not person(found) then
+        if table.find(cameras, found) ~= nil then
+            aimed = nil -- on to a camera: whoever you aimed at before is not the target now
+        end
+        found = nil
+    end
+    if valid(found) then
+        if found ~= aimed then
+            next_scan = 0.0
+        end
+        aimed, aimed_until = found, clock + 0.3
+    elseif clock > aimed_until then
+        aimed = nil
+    end
+end
+
+local function discard(player: string, why: string)
+    call("LAW::_DISCARD_CRIMES_OF_PED", "h->", player)
+    say(why)
+end
+
+local function act(player: string, quiet: boolean)
+    if not quiet then
+        loud_at = clock
+        noise_at = clock
+        forget_shot()
+        witnesses = {}
+        alarm = {}
+        attack_at = -1000.0
+        cover(nil)
+        detail("loud shot, the game decides")
+        return
+    end
+    if aimed ~= nil and hit_first[aimed] == nil then
+        hit_first[aimed] = clock
+    end
+    attack_at = clock
+    look(player)
+    if wanted_before > 0 then
+        return
+    end
+    if filmed and aimed == nil and victim == nil then
+        -- At the camera itself, or at nobody: no attack for it to record. People who see it still count.
+        forget_shot()
+        cover(nil)
+        for _, ped in seers do
+            add_witness(ped)
+        end
+        detail("shot at nobody in front of a camera")
+        return
+    end
+    if filmed then
+        -- Nothing is taken back for a while: the recording is there, whoever else goes down.
+        filmed_at = clock
+        loud_at = clock
+        forget_shot()
+        cover(nil)
+        for _, ped in seers do
+            add_witness(ped)
+        end
+        tell_seen(victim or aimed)
+        say("a camera saw the attack, the game decides")
+        return
+    end
+    if #seers == 0 then
+        quiet_at = clock
+        quiet_open = true
+        detail("quiet attack, nobody saw it")
+    else
+        forget_shot()
+        for _, ped in seers do
+            add_witness(ped)
+        end
+        tell_seen(victim or aimed)
+        say(string.format("quiet attack, seen by %d, the game decides", #seers))
+    end
+end
+
+-- Seen, but not reported yet: once every witness is down, there is nobody left to report it.
+local function check_witnesses(player: string, wanted: number)
+    if #witnesses == 0 then
+        return
+    end
+    if wanted > 0 or clock > witness_until then
+        witnesses = {}
+        return
+    end
+    for _, ped in witnesses do
+        if not valid(ped) or not yes("ENTITY::DOES_ENTITY_EXIST", "h->b", ped) then
+            witnesses = {} -- got away
+            detail("a witness got away")
+            return
+        end
+        if not down(ped) then
+            return
+        end
+    end
+    if #seers == 0 and not alarmed() and clock - loud_at > LOUD then
+        witnesses = {}
+        quiet_at = clock
+        quiet_open = true
+        if late_at < attack_at then
+            seen_at = -1000.0 -- nobody else came by and saw you
+        end
+        discard(player, "every witness is down before a report")
+    end
+end
+
+-- Bodies. An officer who comes across one calls it in after a few seconds; officers nearby then
+-- search the place. They do not know you: only being caught there gives you away.
+local function officer(ped: string, player: string): boolean
+    return ped ~= player and yes("PED::_IS_PED_A_COP", "h->b", ped) and not down(ped) and not held(ped) and not yes("PED::IS_PED_IN_COMBAT", "h,h->b", ped, player)
+end
+local function place(ped: string): (number?, number, number)
+    if valid(ped) and yes("ENTITY::DOES_ENTITY_EXIST", "h->b", ped) then
+        local ok, x, y, z = call("ENTITY::GET_ENTITY_COORDS", "h,b->v3", ped, true)
+        if ok and type(x) == "number" then
+            return x, y, z
+        end
+    end
+    return nil, 0, 0
+end
+local function apart(ax: number, ay: number, az: number, bx: number, by: number, bz: number): number
+    return math.sqrt((ax - bx) ^ 2 + (ay - by) ^ 2 + (az - bz) ^ 2)
+end
+local function collect_bodies()
+    for ped in hit_first do
+        if #bodies < 12 and not known_body[ped] and valid(ped) and down(ped) and yes("PED::IS_PED_HUMAN", "h->b", ped) then
+            known_body[ped] = true
+            table.insert(bodies, { ped = ped, at = clock })
+        end
+    end
+end
+local function end_search(player: string?)
+    local s = search
+    search = nil
+    if s == nil or player == nil then
+        return -- with stars the game gives the orders
+    end
+    for ped in s.cops do
+        if valid(ped) and yes("ENTITY::DOES_ENTITY_EXIST", "h->b", ped) and officer(ped, player) then
+            call("TASK::CLEAR_PED_TASKS", "h,b->", ped, true)
+            call("TASK::TASK_WANDER_STANDARD", "h,f32,i32->", ped, 10.0, 0)
+        end
+    end
+    say("the search is over")
+end
+local function drop_scene(player: string?)
+    end_search(player)
+    bodies = {}
+    known_body = {}
+    finder = nil
+end
+-- He knows it was you: the report goes out now.
+local function give_away(ped: string)
+    report_tries = 0
+    alarm[ped] = clock - REPORT - 0.1
+    tell_seen(ped)
+end
+-- Caught at the scene: in an officer's sight with a gun out, or right next to the body.
+local function caught(ped: string, player: string, x: number, y: number, z: number, sx: number, sy: number, sz: number): boolean
+    local dist = apart(x, y, z, sx, sy, sz)
+    if not allowed or dist > SCENE or not (dist < 6 or yes("WEAPON::IS_PED_ARMED", "h,i32->b", player, 4)) then
+        return false
+    end
+    local ox, oy, oz = place(ped)
+    return ox ~= nil and apart(ox, oy, oz, x, y, z) < 30 and officer(ped, player) and sees(ped, player, x, y, z)
+end
+local function step_search(s: Search, player: string, x: number, y: number, z: number)
+    if clock > s.till or apart(x, y, z, s.x, s.y, s.z) > 300 then
+        end_search(player)
+        return
+    end
+    local spotted: string? = nil
+    for ped, c in s.cops do
+        local ox, oy, oz = place(ped)
+        if ox == nil or not officer(ped, player) then
+            s.cops[ped] = nil
+            s.count -= 1
+            continue
+        end
+        if c.walking and (apart(ox, oy, oz, s.x, s.y, s.z) < 8 or clock - c.at > 25) then
+            c.walking = false
+            call("TASK::TASK_WANDER_IN_AREA", "h,v3,f32,f32,f32,b->", ped, s.x, s.y, s.z, 25.0, 2.0, 6.0, false)
+        end
+        if spotted == nil and caught(ped, player, x, y, z, s.x, s.y, s.z) then
+            spotted = ped
+            scene_seen_at = clock
+        end
+    end
+    if spotted == nil then
+        s.seen = nil
+    elseif s.seen == nil then
+        s.seen = clock
+    elseif clock - s.seen > 1.4 and next(alarm) == nil then
+        say("caught at the scene")
+        give_away(spotted)
+        return
+    end
+    if clock >= s.look and s.count < 6 then
+        s.look = clock + 5.0
+        for _, ped in near(s.x, s.y, s.z, 120) do
+            if s.count >= 6 then
+                break
+            end
+            if s.cops[ped] == nil and officer(ped, player) and not yes("ENTITY::IS_ENTITY_A_MISSION_ENTITY", "h->b", ped) and not yes("PED::IS_PED_IN_ANY_VEHICLE", "h,b,b,b->b", ped, false, false, false) then
+                s.cops[ped] = { walking = true, at = clock }
+                s.count += 1
+                if yes("ENTITY::DOES_ENTITY_EXIST", "h->b", s.body) then
+                    call("TASK::TASK_GO_TO_ENTITY", "h,h,i32,f32,f32->", ped, s.body, 25000, 4.0, 2.0)
+                end
+            end
+        end
+    end
+end
+local function step_finder(f: Finder, player: string, x: number, y: number, z: number)
+    local bx, by, bz = place(f.body)
+    if bx == nil or place(f.ped) == nil then
+        finder = nil
+        return
+    end
+    if down(f.ped) then
+        finder = nil
+        say("the officer who found the body is down before the report")
+        return
+    end
+    if alarm[f.ped] ~= nil then
+        finder = nil -- he fights you and reports that
+        return
+    end
+    if held(f.ped) then
+        f.since = clock
+        return
+    end
+    if not f.known and caught(f.ped, player, x, y, z, bx, by, bz) then
+        f.known = true
+        add_witness(f.ped)
+        say("he saw you with the body")
+    end
+    if clock - f.since <= REPORT then
+        return
+    end
+    finder = nil
+    for i = #bodies, 1, -1 do
+        local ox, oy, oz = place(bodies[i].ped)
+        if ox == nil or apart(ox, oy, oz, bx, by, bz) < 60 then
+            table.remove(bodies, i)
+        end
+    end
+    if f.known then
+        say("the body is reported, and so are you")
+        give_away(f.ped)
+        return
+    end
+    say("the body is reported, officers search the area")
+    search = { x = bx, y = by, z = bz, body = f.body, till = clock + SEARCH, look = 0.0, seen = nil, cops = {}, count = 0 }
+end
+-- Whether you ran somebody over lately or just rammed a car.
+local function hit(name: string, seconds: number): boolean
+    local ok, ms = call(name, "i32->i32", 0)
+    return ok and type(ms) == "number" and ms >= 0 and ms < seconds * 1000
+end
+-- Whether anything but the body itself points to you.
+local function suspected(player: string, x: number, y: number, z: number): boolean
+    if next(alarm) ~= nil or #witnesses > 0 or clock - loud_at < LOUD or clock - filmed_at < 240 or clock - seen_at < 240 or clock - attack_at < WINDOW or clock - report_at < 10 or clock - given_at < 10 or clock - scene_seen_at < 10 then
+        return true
+    end
+    if finder ~= nil and finder.known or rose_fighting then
+        return true
+    end
+    if hit("PLAYER::GET_TIME_SINCE_PLAYER_HIT_PED", LOUD) or hit("PLAYER::GET_TIME_SINCE_PLAYER_HIT_VEHICLE", 10) then
+        return true
+    end
+    local armed = yes("WEAPON::IS_PED_ARMED", "h,i32->b", player, 4)
+    for _, ped in near(x, y, z, settings.sight) do
+        if ped ~= player and yes("PED::_IS_PED_A_COP", "h->b", ped) and sees(ped, player, x, y, z) then
+            if armed then
+                return true
+            end
+            if search ~= nil and apart(search.x, search.y, search.z, x, y, z) < 6 then
+                return true
+            end
+            for _, body in bodies do
+                local bx, by, bz = place(body.ped)
+                if bx ~= nil and apart(bx, by, bz, x, y, z) < 6 then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+-- A body on its own is no proof: stars that come from it alone are taken back.
+local function body_only(player: string): boolean
+    if scene_cleared >= 10 then
+        return false
+    end
+    local x, y, z = place(player)
+    if x == nil then
+        return false
+    end
+    -- Only once an officer has found it: a body nobody knows of brings no stars.
+    if search == nil and finder == nil or suspected(player, x, y, z) then
+        return false
+    end
+    call("PLAYER::CLEAR_PLAYER_WANTED_LEVEL", "h->", player)
+    call("LAW::_DISCARD_CRIMES_OF_PED", "h->", player)
+    if clock - scene_clear_at > 30 then
+        scene_cleared = 0
+    end
+    scene_cleared += 1
+    scene_clear_at = clock
+    if scene_cleared == 1 then
+        say("stars for a body alone taken back")
+    elseif scene_cleared == 10 then
+        say("the stars for the body keep coming back, left alone")
+    end
+    return true
+end
+
+local function scene(player: string)
+    collect_bodies()
+    if #bodies == 0 and finder == nil and search == nil then
+        scene_cleared = 0
+        level_before = -1
+        return
+    end
+    local okw, level = call("PLAYER::GET_PLAYER_WANTED_LEVEL", "h->i32", player)
+    local now = if okw and type(level) == "number" then level else 0
+    if now > 0 and (level_before == 0 or level_before == -1 and wanted_before == 0) then
+        rose_at = clock
+        rose_fighting = false
+        local x, y, z = place(player)
+        if x ~= nil then
+            for _, ped in near(x, y, z, 60) do
+                if ped ~= player and yes("PED::_IS_PED_A_COP", "h->b", ped) and not down(ped) and yes("PED::IS_PED_IN_COMBAT", "h,h->b", ped, player) then
+                    rose_fighting = true
+                    break
+                end
+            end
+        end
+    end
+    level_before = now
+    if now > 0 then
+        -- Right after an attack the rules for attacks decide.
+        if clock - rose_at < 0.3 or clock - attack_at < WINDOW then
+            return
+        end
+        if clock - rose_at < 0.6 and body_only(player) then
+            level_before = 0
+            return
+        end
+        drop_scene(nil)
+        for ped in hit_first do
+            known_body[ped] = true -- the police know about these
+        end
+        return
+    end
+    if clock < next_scene then
+        return
+    end
+    next_scene = clock + 0.5
+    local x, y, z = place(player)
+    if x == nil then
+        return
+    end
+    if search ~= nil then
+        step_search(search, player, x, y, z)
+        return
+    end
+    if finder ~= nil then
+        step_finder(finder, player, x, y, z)
+        return
+    end
+    -- One body per turn.
+    body_turn = body_turn % #bodies + 1
+    local body = bodies[body_turn]
+    local bx, by, bz = place(body.ped)
+    if bx == nil or clock - body.at > 300 then
+        table.remove(bodies, body_turn)
+        return
+    end
+    for _, ped in near(bx, by, bz, FIND) do
+        if ped ~= body.ped and alarm[ped] == nil and officer(ped, player) and sees(ped, body.ped, bx, by, bz) then
+            finder = { ped = ped, body = body.ped, since = clock, known = table.find(witnesses, ped) ~= nil }
+            say("an officer found a body")
+            if not yes("ENTITY::IS_ENTITY_A_MISSION_ENTITY", "h->b", ped) then
+                call("TASK::TASK_GO_TO_ENTITY", "h,h,i32,f32,f32->", ped, body.ped, 8000, 2.0, 2.0)
+            end
+            return
+        end
+    end
+end
+
+local function tick(dt: number)
+    clock += if dt == dt and dt > 0 then math.min(dt, 0.25) else 0.016
+    if not settings.enabled or not vise.native.available() then
+        if was_on then
+            was_on = false
+            reset()
+            drop_scene(me)
+            level_before = -1 -- stars you have when it comes back on were there before
+            rose_at = -1000.0
+        end
+        return
+    end
+    was_on = true
+    local ok, ped = call("PLAYER::PLAYER_PED_ID", "->h")
+    if not ok or not valid(ped) then
+        return
+    end
+    if ped ~= me then
+        drop_scene(if me ~= nil then ped else nil)
+        reset()
+        me = ped
+        next_state = 0.0
+    end
+    if clock >= next_state then
+        next_state = clock + 0.5
+        super = has_powers(ped)
+        if super then
+            loud_at = clock
+            noise_at = clock
+        end
+        watch_stars(ped)
+        local can, now = may_run(ped)
+        free = can
+        if now ~= allowed then
+            allowed = now
+            detail(if now then "active" else "paused: mission, cutscene, vehicle, superpowers or down")
+        end
+        if not free then
+            drop_scene(ped)
+            reset()
+        elseif not allowed then
+            collect_bodies()
+            pause()
+        end
+    end
+    if free and settings.bodies then
+        scene(ped)
+    end
+    if not allowed then
+        was_shooting = false
+        if free and (yes("PED::IS_PED_SHOOTING", "h->b", ped) or yes("PED::IS_PED_DOING_DRIVEBY", "h->b", ped)) then
+            loud_at = clock -- out of a car nothing is quiet
+            noise_at = clock
+        end
+        if next(alarm) ~= nil then
+            local okv, stars = call("PLAYER::GET_PLAYER_WANTED_LEVEL", "h->i32", ped)
+            if okv and type(stars) == "number" and stars > 0 then
+                alarm = {}
+                witnesses = {}
+                attack_at = -1000.0
+            else
+                check_report(ped, 0)
+            end
+        end
+        return
+    end
+
+    local silenced = yes("WEAPON::_IS_PED_CURRENT_WEAPON_SILENCED", "h->b", ped)
+    local firing = yes("PED::IS_PED_SHOOTING", "h->b", ped)
+    local recent = clock - quiet_at < WINDOW
+    local foe, striking = melee(ped)
+    if foe ~= nil and not striking and foe ~= victim and not silenced and yes("WEAPON::IS_PED_ARMED", "h,i32->b", ped, 4) then
+        foe = nil -- standing close with a loud gun is not a quiet attack
+    end
+    if not silenced and not firing and not recent and not quiet_open and #witnesses == 0 and foe == nil and victim == nil and next(alarm) == nil and clock - attack_at > AFTER then
+        cover(nil)
+        was_shooting = false
+        wanted_before = -1 -- read again when it matters
+        return
+    end
+
+    local okw, level = call("PLAYER::GET_PLAYER_WANTED_LEVEL", "h->i32", ped)
+    local wanted = if okw and type(level) == "number" then level else 0
+    if wanted_before < 0 then
+        wanted_before = wanted
+    end
+
+    sample_target(ped, firing)
+    if next(alarm) ~= nil then
+        check_report(ped, wanted)
+    end
+    local acted = false
+    if firing and not was_shooting then
+        act(ped, silenced or blade(ped))
+        acted = true
+    end
+    if foe ~= nil and foe ~= victim and not down(foe) then
+        if aimed == nil or striking then
+            aimed, aimed_until = foe, clock + 0.3
+        end
+        if striking then
+            victim = foe
+            by_hand[foe] = true
+            if hit_first[foe] == nil then
+                hit_first[foe] = clock -- letting go and starting over buys no more time
+            end
+            act(ped, true)
+            acted = true
+        end
+    end
+    if victim ~= nil then
+        if striking and foe == victim then
+            victim_until = clock + 5.0
+        end
+        if not valid(victim) or not yes("ENTITY::DOES_ENTITY_EXIST", "h->b", victim) or clock > victim_until then
+            victim = nil
+        elseif down(victim) then
+            victim = nil
+            act(ped, true)
+            acted = true
+        end
+    end
+    if acted then
+        recent = clock - quiet_at < WINDOW
+        next_scan = clock + SCAN
+    elseif clock >= next_scan then
+        next_scan = clock + SCAN
+        look(ped)
+    end
+    was_shooting = firing
+
+    -- Stars out of nowhere: none before the shot, a clean shot just now, still nobody in sight.
+    if wanted > 0 and wanted_before == 0 and recent and #seers == 0 and #witnesses == 0 and next(alarm) == nil and clock - loud_at > LOUD and clock - given_at > 2.0 then
+        if clock - clear_at >= 0.2 then
+            clear_at = clock
+            cleared += 1
+            call("PLAYER::CLEAR_PLAYER_WANTED_LEVEL", "h->", ped)
+            call("LAW::_DISCARD_CRIMES_OF_PED", "h->", ped)
+            if cleared == 1 then
+                say(string.format("%d star(s) without a witness taken back", wanted))
+            elseif cleared == 10 then
+                say("the stars keep coming back, left alone")
+                forget_shot()
+            end
+        end
+        wanted = 0
+    elseif wanted == 0 and not recent then
+        cleared = 0
+    end
+    wanted_before = wanted
+    if wanted > 0 then
+        forget_shot()
+        witnesses = {}
+        alarm = {}
+        attack_at = -1000.0
+        cover(nil)
+        return
+    end
+
+    check_witnesses(ped, wanted)
+    if quiet_open and not recent then
+        quiet_open = false
+        if #seers == 0 and #witnesses == 0 and next(alarm) == nil and clock - loud_at > LOUD then
+            discard(ped, "quiet attack without a witness, forgotten")
+        end
+    end
+    local hide = (silenced or foe ~= nil or victim ~= nil or clock - quiet_at < WINDOW) and #seers == 0 and not filmed and not alarmed() and not witness_up() and clock - loud_at > WINDOW
+    cover(if hide then ped else nil)
+end
+
+vise.on_tick(tick)
+vise.on_unload(function()
+    drop_scene(me)
+    reset()
+    seen_at = -1000.0
+    filmed_at = -1000.0
+end)
+
+local events = (vise :: any).events
+if type(events) == "table" and type(events.on) == "function" then
+    -- The Contractor says so right before it sets stars of its own: they stay.
+    pcall(events.on, "contractor_heat", function()
+        given_at = clock
+        forget_shot()
+    end)
+    -- Repulsors and missiles are no silenced weapon: the witnesses are left alone while the suit is on.
+    pcall(events.on, "ironman:state", function(p: any)
+        if type(p) == "table" and type(p.on) == "boolean" then
+            suit = p.on
+            next_state = 0.0
+        end
+    end)
+    pcall(events.on, "no_witnesses:config", function(data: any)
+        if type(data) ~= "table" then
+            return
+        end
+        if type(data.enabled) == "boolean" then
+            settings.enabled = data.enabled
+        end
+        if type(data.bodies) == "boolean" then
+            if data.bodies ~= settings.bodies then
+                if search ~= nil or finder ~= nil or #bodies > 0 then
+                    drop_scene(me)
+                end
+                -- What was there before the switch stays as it is.
+                level_before = -1
+                rose_at = -1000.0
+                for ped in hit_first do
+                    known_body[ped] = true
+                end
+            end
+            settings.bodies = data.bodies
+        end
+        if type(data.cameras) == "boolean" then
+            settings.cameras = data.cameras
+        end
+        if type(data.log) == "boolean" then
+            settings.log = data.log
+        end
+        if type(data.sight) == "number" and data.sight == data.sight then
+            settings.sight = math.clamp(data.sight, 20, 100)
+        end
+    end)
+    pcall(events.emit, "ironman:ask", {})
+end
+say("0.3.5 ready")
