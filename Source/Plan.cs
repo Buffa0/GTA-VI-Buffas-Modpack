@@ -38,18 +38,18 @@ public class Plan {
  static JavaScriptSerializer json=new JavaScriptSerializer();
  public static string Hash(byte[] b){using(var h=SHA256.Create())return BitConverter.ToString(h.ComputeHash(b)).Replace("-","");}
  public static string FileHash(string p){if(!File.Exists(p))return null;using(var h=SHA256.Create())using(var f=File.OpenRead(p))return BitConverter.ToString(h.ComputeHash(f)).Replace("-","");}
- public static string Code(){
-  var c=File.ReadAllText(dir+"AVIARY-LIST.txt").Trim();
+ public static string Code(bool contractor=false){
+  var c=File.ReadAllText(dir+(contractor?"AVIARY-Contractor.txt":"AVIARY-LIST.txt")).Trim();
   if(!c.StartsWith("AVIARY-LIST:"))throw new Exception("Fel format");
   var encoded=c.Substring(12).Replace('-','+').Replace('_','/');
   encoded=encoded.PadRight(encoded.Length+(4-encoded.Length%4)%4,'=');
   var l=json.Deserialize<Export>(Encoding.UTF8.GetString(Convert.FromBase64String(encoded)));
-  if(l.aviary_modlist!=1 || !l.mods.Any(x=>x.id=="vise" && x.version=="1.2.0") || l.mods.Select(x=>x.id).Distinct().Count()!=58 || l.mods.Length!=58 || l.mods.Any(x=>new[]{"engine-drivetrain-swaps","native-quit","diamond-casino","open-all-interiors","vicehustling","vi-emotes"}.Contains(x.id)))throw new Exception("Kontrollera importlistan");
+  if(l.aviary_modlist!=1 || l.mods.Any(x=>x.id=="vise") || l.mods.Any(x=>x.id=="the-contractor")!=contractor || l.mods.Select(x=>x.id).Distinct().Count()!=(contractor?57:56) || l.mods.Length!=(contractor?57:56) || l.mods.Any(x=>new[]{"engine-drivetrain-swaps","native-quit","diamond-casino","open-all-interiors","vicehustling","vi-emotes"}.Contains(x.id)))throw new Exception("Kontrollera importlistan");
   return c;
  }
  public Plan(string g){
   game=Path.GetFullPath(g).TrimEnd('\\');
-  if(Directory.GetParent(game)==null)throw new Exception("Välj spelmappen.");if(!File.Exists(game+@"\vodka-continued.exe")||!File.Exists(game+@"\vise_core.dll"))throw new Exception("Välj mappen med vodka-continued.exe och vise_core.dll.");
+  if(Directory.GetParent(game)==null)throw new Exception("Välj spelmappen.");if(!File.Exists(game+@"\vodka-continued.exe"))throw new Exception("Välj mappen med vodka-continued.exe.");
   foreach(var row in File.ReadAllLines(dir+"Reference.csv").Skip(1)){
    var cells=row.Split(',');reference.Add(cells[0].Trim('"'),cells[1].Trim('"'));
   }
@@ -101,21 +101,35 @@ public class Plan {
   }catch(Exception){leo="unknown";}
  }
  public void CheckRuntime(){
-  string pay=Full(@"plugins\contractor-pay.asi");
-  if(File.Exists(pay)){try{FileHash(pay);}catch(IOException){throw new IOException("contractor-pay.asi · Kontrollera Windows skyddshistorik / Check Windows Protection History");}}
-  foreach(string file in new[]{@"plugins\vise-luau.asi",@"plugins\vise-vfs.asi"}){
-   try{
-    if(!File.Exists(Full(file))||new FileInfo(Full(file)).Length==0)
-     throw new IOException("VISE saknas eller blockeras / VISE missing or blocked: "+file);
-   }catch(IOException ex){throw new IOException(ex.Message+"\nKontrollera skyddshistoriken i Windows. / Check Windows Protection History.");}
+  if(FileHash(dir+@"VISE122\files.txt")!="790C859748C1CC3B5EF969F086A7F3130BE67BCE39EF8E9E54EFD59397651431")throw new IOException("VISE 1.2.2 manifest");
+  if(Process.GetProcessesByName("vodka-continued").Length!=0||Process.GetProcessesByName("vodka-continued-launcher").Length!=0)throw new IOException("Stäng Continued och launchern. Close Continued and its launcher.");
+  if(Contains("vise-bundle.json")){
+   var m=json.Deserialize<Dictionary<string,object>>(File.ReadAllText(Full("vise-bundle.json")));
+   if(new Version((string)m["version"])>new Version("1.2.2"))throw new IOException("Nyare VISE / Newer VISE");
   }
  }
+ public void Runtime(bool slots){
+  CheckRuntime();
+  foreach(string line in File.ReadAllLines(dir+@"VISE122\files.txt")){
+   string r=line.Substring(66).Replace('/','\\'),source=dir+@"VISE122\"+r;
+   byte[] data=File.ReadAllBytes(source);
+   if(Hash(data)!=line.Substring(0,64).ToUpperInvariant())throw new IOException("VISE checksum: "+r);
+   string h=FileHash(Full(r));
+   if(r=="vise.ini"){
+    if(h!=null){if(slots)Defaults(r,r,"text_label_max_overrides=4096");continue;}
+    if(slots)data=latin.GetBytes(latin.GetString(data).Replace("[vise]","[vise]\r\ntext_label_max_overrides=4096"));
+   }
+   if(h!=null&&r.StartsWith(@"plugins\locales\"))continue;
+   Add(r,data,h);
+  }
+ }
+ public bool contractor;
  public void Compare(){
   CheckRuntime();
   CheckOutfitters();
   int ok=0,read=0;Dependencies();
   foreach(var r in reference){
-   progress(5+(++read)*85/reference.Count);var h=FileHash(Full(r.Key));if(h==r.Value||(r.Key==@"scripts\eatme.luau"&&h=="BA72AAAE36FFDFE1F18777EF2B80AEBAA7F6421364D54DEFC9E59AE156897545")||(r.Key==@"scripts\no_witnesses.luau"&&h=="749D0FFEBAFAAA3C8CC74E0B5D1D62BE6597855D294524B1A8D109EAF33866DF")){ok++;continue;}
+   progress(5+(++read)*85/reference.Count);if(r.Key.Contains("contractor")&&!contractor)continue;string h;try{h=FileHash(Full(r.Key));}catch(IOException){if(!r.Key.Contains("contractor"))throw;messages.Add("Blockerad / Blocked: "+r.Key);missing++;continue;}if(h==r.Value||(r.Key==@"scripts\eatme.luau"&&h=="BA72AAAE36FFDFE1F18777EF2B80AEBAA7F6421364D54DEFC9E59AE156897545")||(r.Key==@"scripts\no_witnesses.luau"&&h=="749D0FFEBAFAAA3C8CC74E0B5D1D62BE6597855D294524B1A8D109EAF33866DF")){ok++;continue;}
    if(h==null)missing++;else changed++;messages.Add((h==null?"Saknas    ":"Avviker    ")+r.Key);
   }
   foreach(var d in new[]{"mods","plugins","scripts","packages"}){
@@ -196,7 +210,7 @@ public class Plan {
      }
     }else messages.Add("Saknas / Missing: Real Guns");
    }
-   if(flags[18])Defaults("vise.ini","vise.ini","text_label_max_overrides=4096");
+   Runtime(flags[18]);
   }
   if(flags[0])Heavy();
   if(flags[1])Defaults(@"plugins\Kerosene\addons\heavy-weight\values.ini",@"plugins\HeavyWeight.asi","Heavy Weight/Stuffed Belly=1","Heavy Weight/Unlock Weight Gain After Making Gainz=1");
@@ -205,7 +219,7 @@ public class Plan {
   if(flags[4])Set(@"plugins\NativeFirstPerson.ini","fov_on_foot=99","fov_in_vehicle=99");
   if(flags[5])Set(@"plugins\addon-packs\settings.ini","map_markers=0","locked_homes=80","people=1");
   if(flags[6])Set(@"mods\VarIableWeather.ini","enabled=1");
-  if(flags[7])Set(@"scripts\contractor_cover.luau","enabled=false");
+  if(contractor&&flags[7])Set(@"scripts\contractor_cover.luau","enabled=false");
   if(flags[8]){
    const string witness=@"scripts\no_witnesses.luau";
    var current=FileHash(Full(witness));
@@ -243,7 +257,7 @@ public class Plan {
   }
   var processed=new HashSet<string>();foreach(var p in json.Deserialize<Patch[]>(File.ReadAllText(dir+"Andringar.json"))){
    int idx=Array.IndexOf(new[]{"no_witnesses.luau","contractor_moves.luau","InPerpetuity.luau"},p.name);
-   if(p.name=="lib/inperpetuity_content.luau")idx=2;if(idx<0||!flags[idx+8])continue;
+   if(p.name=="lib/inperpetuity_content.luau")idx=2;if(idx<0||(!contractor&&idx==1)||!flags[idx+8])continue;
    string rel="scripts\\"+p.name.Replace('/','\\'),path=Full(rel);
       if(processed.Contains(rel))continue;
    var old=FileHash(path);if(old==p.after){processed.Add(rel);continue;}

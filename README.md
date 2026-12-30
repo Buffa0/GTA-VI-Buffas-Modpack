@@ -2,18 +2,18 @@
 
 # GTA VI · Buffa’s Modpack
 
-**STORY MODE　 /　 VODKA CONTINUED 1.1.2　 /　 VISE 1.2.0**
+**STORY MODE　 /　 VODKA CONTINUED 1.1.4　 /　 VISE 1.2.2**
 
-**1.1.4**　·　[Modlista](#modlista)　·　[Kortkommandon](#kortkommandon)　·　[English guide](README.txt)
+**1.1.5**　·　[Modlista](#modlista)　·　[Kortkommandon](#kortkommandon)　·　[English guide](README.txt)
 
 <img src="gallery/launcher.png" alt="Buffas installationsguide med Stitch och knappen Kopiera kod" width="100%">
 
-**Windows　 ·　 Svenska / English　 ·　 58 poster i aVIary　 ·　 Valbara ändringar**
+**Windows　 ·　 Svenska / English　 ·　 56 poster i aVIary　 ·　 Valbara ändringar**
 
 </div>
 
 > [!WARNING]
-> **Vänta med installation och spelstart.** Defender har även flaggat The Contractor (contractor-pay.asi). Windows Defender har blockerat VISE 1.2.0 (vise-vfs.asi) och 1.2.1 (vise-luau.asi). Det är inte klarlagt om det rör sig om falsklarm. Lämna filerna i karantän. Detta gäller även äldre utgåvor som använder dessa versioner.
+> **The Contractor är valfri och avstängd från början.** Microsoft Defender har flaggat contractor-pay.asi. Låt valet vara av tills detta är utrett. Starta inte vid skyddsvarningar och återställ inga spärrade filer. Tidigare installerade moddar tas inte bort.
 
 ## Buffas favoriter
 
@@ -45,25 +45,23 @@
 
 ## Uppdatera från en tidigare version
 
-**Version 1.1.4** · Engine n’ Drivetrain Swaps är borttagen ur importen. Guiden avinstallerar inte befintliga moddar. VISE är återställd till 1.2.0 i versionslistan. Guiden avbryter om vise-vfs.asi eller vise-luau.asi saknas. Kontrollera Windows skyddshistorik vid en varning.
+**[Hämta 1.1.5 för Windows](https://github.com/Buffa0/GTA-VI-Buffas-Modpack/releases/download/v1.1.5/GTA-VI-Buffas-Modpack-1.1.5.zip)** · Välj den färdiga zip-filen under Assets.
 
-**Utan GitHub-konto** får du hela den nya zippen direkt från Buffa. Packa upp den i en ny mapp och behåll den gamla tills du testat. Gör en separat kopia av sparfilerna. Importera koden från den nya guiden och granska vilka versioner aVIary föreslår innan du installerar. Kontrollera särskilt redan installerade moddar. Kör sedan guiden igen för att återställa valda anpassningar som en uppdatering kan ha ersatt. Läs ändringslistan innan du tar bort något. En import garanterar inte att äldre moddar försvinner.
+## Kom igång
 
-**Med tillgång till det privata projektet** kan GitHub CLI kontrollera om en ny utgåva finns. Hämta zippen från Releases och följ samma steg. Programmet ersätter inga filer automatiskt vid start.
-
-## Kom igång när säkerhetsfrågan är utredd
+Guiden installerar [VISE 1.2.2](https://github.com/letilav0/VISE/releases/tag/v1.2.2) inklusive Luau och VFS efter aVIary-importen. VISE finns därför inte i importkoden. Stäng spelet, launchern och aVIary inför filkontrollen. Kontrollera att aVIary inte ersätter VISE med en äldre version vid en senare uppdatering.
 
 1. **Packa upp hela zippen** och starta `Buffas Modpack.exe`. Öppna **Favoriter & modlista** för en snabb genomgång.
-2. **Kopiera koden** och välj **My mods → Import** i aVIary. Granska listan och slutför installationen. Vid delning behåller den långa koden `AVIARY-LIST:` versionsnumren. **Copy link** väljer i stället de senaste versionerna.
+2. **Kopiera koden** och importera den i aVIary via My mods → Import. Baslistan har 56 moddar. Med The Contractor blir det 57.
 3. **Installera Leonida Outfitters separat.** Stäng spelet, sök efter [Leonida Outfitters](https://github.com/SirReborn/leonida-outfitters) i aVIary och välj **Install**. Lämna cirka 3 GB ledigt. Välj samma spelinstallation som i aVIary när moddens eget fönster öppnas. Välj **Immersive** för att handla i spelets butiker eller menyvarianten för **Wardrobe Studio** i pausmenyn. Vänta tills installationen är klar.
-4. **Installera No Witnesses med Buffas inställningar.** Stäng aVIary och gå tillbaka till guiden. Välj mappen med `vodka-continued.exe`. Låt **No Witnesses** och de tre undervalen vara ikryssade för upptäckt av kroppar, övervakningskameror och korta vittnesnotiser.
+4. **Stäng spelet, launchern och aVIary.** Välj mappen med vodka-continued.exe. VISE installeras när du godkänner ändringarna.
 5. **Granska och godkänn.** Öppna **Detaljer** och kontrollera att `scripts/no_witnesses.luau` läggs till, uppdateras eller redan matchar. Guiden hoppar över okända versioner. Den säkerhetskopierar berörda filer och kontrollerar resultatet.
 
-> **Privat utgåva.** En uppackad release fungerar utan GitHub-konto. Automatisk versionskontroll kräver GitHub CLI med åtkomst till projektet. Nya versioner hämtas manuellt.
+> GitHub-konto behövs inte för nedladdningen. Automatisk versionskontroll i guiden kräver konfigurerad GitHub CLI.
 
 ## Modlista
 
-**58 poster i version 1.1.4** · [Ren textlista](Modlista.txt) · [Importkod](AVIARY-LIST.txt)
+**56 poster i version 1.1.5** · [Ren textlista](Modlista.txt) · [Importkod](AVIARY-LIST.txt)
 
 Öppna en kategori för att se vad varje mod gör. De populäraste ligger först i varje grupp enligt aVIarys katalog den 29 december 2026. Klicka på namnet för att besöka skaparen.
 
@@ -142,7 +140,7 @@
 | [Glove Compartment](https://github.com/sjackp/glove-compartment) | Välj bland fler än hundra par handskar i garderoben. | 2.1.2 |
 | [Too Much Baggage](https://github.com/sjackp/Too-Much-Baggage) | Välj en förvaringsväska per klädsel i garderoben. | 2.1.2 |
 | [Hair Control](https://github.com/Vausito/hair-control) | Sätt upp eller släpp ut håret på Lucia och Jason. | 1.1.0 |
-| [Armor Over Jacket](https://github.com/kAly-59/armor-over-jacket) | Behåll jackan på när du tar på dig skyddsväst. | 1.2.0 |
+| [Armor Over Jacket](https://github.com/kAly-59/armor-over-jacket) | Behåll jackan på när du tar på dig skyddsväst. | 1.2.2 |
 
 </details>
 
@@ -154,8 +152,8 @@
 | [VarIable Weather Everywhere](https://github.com/Adstar123/VarIable-Weather-Everywhere) | Ger fler väderomslag, med regn, stormar och enstaka orkaner. | 0.2.4 |
 | [Real Florida Overhaul](https://github.com/ZBGC/Real-Florida-Overhaul) | Byter ut bland annat ortsnamn, skyltar och butiker mot motsvarigheter från Florida. | 3.2.3 |
 | [VI Interiors](https://github.com/CrumbleCode/vi-interiors-win) | Öppnar tidigare stängda byggnader, bland annat bostäder, hotell och en kyrka. | 0.7.1-win.16 |
-| [VI Interiors: 147 More Homes](https://github.com/CrumbleCode/vi-interiors-win/releases/tag/homes) | Utökar VI Interiors med 147 bostäder, varav 17 har övervåning. | 1.2.0 |
-| [VI Interiors: Shops](https://github.com/CrumbleCode/vi-interiors-win/releases/tag/shops) | Öppnar 32 lokaler i Key Lento, bland annat butiker, barer och restauranger. | 1.2.0 |
+| [VI Interiors: 147 More Homes](https://github.com/CrumbleCode/vi-interiors-win/releases/tag/homes) | Utökar VI Interiors med 147 bostäder, varav 17 har övervåning. | 1.2.2 |
+| [VI Interiors: Shops](https://github.com/CrumbleCode/vi-interiors-win/releases/tag/shops) | Öppnar 32 lokaler i Key Lento, bland annat butiker, barer och restauranger. | 1.2.2 |
 | [Show Me The Logos](https://github.com/rubidadium/show-me-the-logos) | Visar områdets logotyp varje gång du kommer dit. | 1.0.1 |
 
 </details>
@@ -178,7 +176,7 @@
 
 | Modd | Vad gör den? | Version |
 | --- | --- | --- |
-| [VISE](https://github.com/letilav0/VISE) | Laddar tillägg och Luau-skript som andra moddar använder. | 1.2.0 |
+| [VISE](https://github.com/letilav0/VISE) | Laddar tillägg och Luau-skript som andra moddar använder. | 1.2.2 |
 | [Kerosene](https://github.com/ACDevkit/Kerosene) | Samlar verktyg för karaktärer, fordon, kläder och teleportering i en meny. | 0.15.0-alpha |
 | [Vice Patch](https://github.com/HexAbyss/vice-patch) | Samlar buggfixar och mindre förbättringar för Vodka. | 1.3.0 |
 | [Meritline](https://github.com/iamdopamine/Meritline) | Visar prestationer och följer dina framsteg under spelets gång. | 1.8.2 |
@@ -195,7 +193,7 @@
 
 ## Kortkommandon
 
-Gäller **1.1.4 med Buffas förval**. Tabellen kombinerar guidens ändringar med moddarnas dokumenterade standardknappar. Egna inställningar kan skilja sig. **RS / LS** betyder att du trycker in höger eller vänster spak. **—** betyder att ingen separat genväg är bekräftad.
+Gäller **1.1.5 med Buffas förval**. Tabellen kombinerar guidens ändringar med moddarnas dokumenterade standardknappar. Egna inställningar kan skilja sig. **RS / LS** betyder att du trycker in höger eller vänster spak. **—** betyder att ingen separat genväg är bekräftad.
 
 > [!IMPORTANT]
 > **F3** är tilldelad både HUD Manager och Evail. **M** används också av Vehicle Missions efter en signal med tutan. **6–7** kan överlappa mellan Evail och Fair Witness. Kontrollera vilken funktion som är aktiv i situationen.
@@ -265,6 +263,6 @@ Gäller **1.1.4 med Buffas förval**. Tabellen kombinerar guidens ändringar med
 
 Swipe 1.5.4-beta, Persistent Makeup 1.0.0 och x3GPS 0.4.0 ingår i aVIary-listan. Avaktivera GPS Tools före byte till x3GPS. Guiden kontrollerar även contractor-helper.dll och vi_stance.luau. Saknade modfiler installeras via aVIary.
 
-Förval i 1.1.4 · F12 visar körvyn, RB byter inte körläge, Real Guns får 100 % volym och VISE får minst 4 096 textplatser. Heavy Weight tillåter viktökning efter Making Gainz. Kör guiden igen efter första spelstart och avslut om inställningar saknas.
+Förval i 1.1.5 · F12 visar körvyn, RB byter inte körläge, Real Guns får 100 % volym och VISE får minst 4 096 textplatser. Heavy Weight tillåter viktökning efter Making Gainz. Kör guiden igen efter första spelstart och avslut om inställningar saknas.
 
 Defaults · F12 toggles the driving HUD, RB mode switching is off, Real Guns volume is 100%, VISE has at least 4,096 text slots and weight gain is unlocked after Making Gainz. Always close the game before applying changes.

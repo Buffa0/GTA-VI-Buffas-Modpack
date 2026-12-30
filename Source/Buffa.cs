@@ -20,7 +20,7 @@ public class Buffa {
  public Window w; public bool english; public int page;
  public string game="",backup="";public Plan plan; public bool busy,finished;
  public bool[] flags=Enumerable.Repeat(true,19).ToArray();
- bool copied;
+ bool copied,contractor;
  T UI<T>(string name)where T:FrameworkElement{return (T)w.FindName(name);}
  string L(string sv,string en){return english?en:sv;}
  static Brush C(string s){return (Brush)new BrushConverter().ConvertFromString(s);}
@@ -30,7 +30,7 @@ public class Buffa {
  static BitmapImage Art(string n){
  var i=new BitmapImage();using(var f=Resource(n)){i.BeginInit();i.CacheOption=BitmapCacheOption.OnLoad;i.StreamSource=f;i.EndInit();}i.Freeze();return i;
  }
- const string release="1.1.4";
+ const string release="1.1.5";
  const string releases="https://github.com/Buffa0/GTA-VI-Buffas-Modpack/releases/latest";
  string status="wait";
  public static bool Newer(string tag){
@@ -67,8 +67,8 @@ public class Buffa {
  w.Loaded+=async(o,e)=>{status=await Task.Run(()=>Latest());UpdateLabel();};
  UI<Button>("updates").Click+=(o,e)=>{try{Process.Start(new ProcessStartInfo(releases){UseShellExecute=true});}catch{MessageBox.Show(releases);}};
  UI<Button>("keys").Click+=(o,e)=>Popup(L("Kortkommandon","Key bindings"),L(
- "Buffas förval · förutsätter att respektive ändring har installerats\n\nF12                Körvy (RB för körläge av)\nM / RS + ←     EatMe · ät (Shift + M kastar)\nF3                  Evail · fordonsmeny\n1–7                Helljus, varningsblinkers, fönster, baklucka,\n                       motorhuv, lås och motor\nF2                  Perpetuity\nRS + LB          Perpetuity · tryck in höger spak och håll LB\nLS + ↓            The Contractor · vänster spak och styrkors ned\n\nVodka Continued 1.1.2 · kan variera med egen profil\n\nF8                  Växla kameracentrering i fordon\nF11                Prestandavarningar\n\nKerosene · genvägen för förstaperson stängs av.\nNative First Person behåller sina egna kontroller.",
- "Buffa defaults · requires the corresponding changes to be installed\n\nF12                Driving HUD (RB mode switch off)\nM / RS + ←     EatMe · eat (Shift + M discards)\nF3                  Evail · vehicle menu\n1–7                High beams, hazards, windows, trunk,\n                       hood, locks and engine\nF2                  Perpetuity\nRS + LB          Perpetuity · right stick click and LB\nLS + ↓            The Contractor · left stick click and D-pad down\n\nVodka Continued 1.1.2 · custom profiles may differ\n\nF8                  Cycle vehicle camera auto-center\nF11                Performance alerts\n\nKerosene · first-person shortcut disabled.\nNative First Person keeps its own controls."));
+ "Buffas förval · förutsätter att respektive ändring har installerats\n\nF12                Körvy (RB för körläge av)\nM / RS + ←     EatMe · ät (Shift + M kastar)\nF3                  Evail · fordonsmeny\n1–7                Helljus, varningsblinkers, fönster, baklucka,\n                       motorhuv, lås och motor\nF2                  Perpetuity\nRS + LB          Perpetuity · tryck in höger spak och håll LB\nLS + ↓            The Contractor · vänster spak och styrkors ned\n\nVodka Continued 1.1.4 · kan variera med egen profil\n\nF8                  Växla kameracentrering i fordon\nF11                Prestandavarningar\n\nKerosene · genvägen för förstaperson stängs av.\nNative First Person behåller sina egna kontroller.",
+ "Buffa defaults · requires the corresponding changes to be installed\n\nF12                Driving HUD (RB mode switch off)\nM / RS + ←     EatMe · eat (Shift + M discards)\nF3                  Evail · vehicle menu\n1–7                High beams, hazards, windows, trunk,\n                       hood, locks and engine\nF2                  Perpetuity\nRS + LB          Perpetuity · right stick click and LB\nLS + ↓            The Contractor · left stick click and D-pad down\n\nVodka Continued 1.1.4 · custom profiles may differ\n\nF8                  Cycle vehicle camera auto-center\nF11                Performance alerts\n\nKerosene · first-person shortcut disabled.\nNative First Person keeps its own controls."));
  UI<Button>("sv").Click+=(o,e)=>{english=false;Draw();};UI<Button>("en").Click+=(o,e)=>{english=true;Draw();};
  next.Click+=async(o,e)=>{try{if(finished){w.Close();return;}if(page==0){page++;Draw();}else if(page==1){await Work(false);}else if(page==2){plan.Build(flags);page++;Draw();}else if(plan.pending.Count==0){finished=true;Draw();}else if(MessageBox.Show(w,L("Godkänn ändringarna i ","Apply the changes in ")+game+"?\n"+L("En säkerhetskopia skapas först.","A backup will be created first."),"GTA VI · Buffa’s Modpack",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes)await Work(true);}catch(Exception ex){Error(ex);}};
  back.Click+=(o,e)=>{if(finished){OpenFolder();return;}if(page==0)Mods();else{page=page==3?1:page-1;plan=null;Draw();}};
@@ -126,7 +126,7 @@ public class Buffa {
  var reporter=new Progress<int>(v=>{bar.Value=v;label.Text=v+" %";});
  Action<int> progress=n=>((IProgress<int>)reporter).Report(n);
  if(apply){plan.progress=progress;backup=await Task.Run(()=>plan.Apply());finished=true;}
- else{plan=await Task.Run(()=>{var p=new Plan(game);p.progress=progress;p.Compare();return p;});page=2;}
+ else{plan=await Task.Run(()=>{var p=new Plan(game);p.contractor=contractor;p.progress=progress;p.Compare();return p;});page=2;}
  busy=false;Draw();
  }
  public void Draw(){
@@ -147,29 +147,30 @@ public class Buffa {
  Line("✓  "+plan.pending.Count+L(" filändringar verifierade"," file changes verified"),12,20,mint,true);
  if(backup!="")Box(T(L("Säkerhetskopia\n","Backup\n")+backup,15));
  Line(L("Kontroll före installationen","Before installation"),5,15,"White",true);Line(summary(),8,14);Line(hooks(),8,14);
- Line(L("Kontrollera avvikelser under Detaljer. Starta spelet för att testa moddarna.","Review differences under Details. Start the game to test your mods."),4,14);return;
+ Line(L("Kontrollera avvikelser under Detaljer. Starta inte vid skyddsvarningar.","Review differences under Details. Do not launch if security alerts appear."),4,14);return;
  }
  if(page==0){
  Line(L("Kopiera Buffas lista. Slutför importen i aVIary och fortsätt sedan här.","Copy Buffa’s list. Finish importing in aVIary, then continue here."),15);
- var row=new DockPanel();var btn=B(copied?L("✓ Kopierad","✓ Copied"):L("Kopiera kod","Copy code"),(o,e)=>{try{var code=Plan.Code();Clipboard.SetText(code);copied=true;Draw();}catch(Exception err){MessageBox.Show(Translate(err.Message)+"\nAVIARY-LIST.txt");}});
- DockPanel.SetDock(btn,Dock.Right);row.Children.Add(btn);var group=new StackPanel();group.Children.Add(T(L("Buffa  ·  58 moddar","Buffa  ·  58 mods"),19,"White",true));group.Children.Add(T("AVIARY-LIST:eyJhdm…",14));row.Children.Add(group);Box(row);
+ var opt=new CheckBox{Content=L("Ta med The Contractor i aVIary (Defender-varning)","Include The Contractor in aVIary (Defender warning)"),IsChecked=contractor};opt.Click+=(o,e)=>{contractor=opt.IsChecked==true;copied=false;Draw();};body.Children.Add(opt);
+ var row=new DockPanel();var btn=B(copied?L("✓ Kopierad","✓ Copied"):L("Kopiera kod","Copy code"),(o,e)=>{try{var code=Plan.Code(contractor);Clipboard.SetText(code);copied=true;Draw();}catch(Exception err){MessageBox.Show(Translate(err.Message)+"\nAVIARY-LIST.txt");}});
+ DockPanel.SetDock(btn,Dock.Right);row.Children.Add(btn);var group=new StackPanel();group.Children.Add(T((contractor?"57":"56")+" aVIary + VISE 1.2.2",19,"White",true));group.Children.Add(T("AVIARY-LIST:eyJhdm…",14));row.Children.Add(group);Box(row);
  Line(L("1.   Öppna My mods → Import i aVIary.","1.   Open My mods → Import in aVIary."),6);
  Line(L("2.   Klistra in med Ctrl + V och granska listan.","2.   Paste with Ctrl + V and review the list."),6);
- Line(L("3.   Importera. Steg 3 kontrollerar Leonida Outfitters separat.\n4.   Stäng spelet och aVIary.","3.   Import. Step 3 checks Leonida Outfitters separately.\n4.   Close the game and aVIary."),13);
- Note(L("Defender har flaggat contractor-pay.asi och VISE-filer. Vänta med installation tills varningarna är utredda.","Defender flagged contractor-pay.asi and VISE files. Postpone installation until these warnings are resolved."));
+ Line(L("3.   Importera. Steg 3 kontrollerar Leonida Outfitters separat.\n4.   Stäng spelet, launchern och aVIary.","3.   Import. Step 3 checks Leonida Outfitters separately.\n4.   Close the game, launcher and aVIary."),13);
+ Note(L("VISE 1.2.2 installeras här. Defender har flaggat Contractor Pay. Lämna valet av tills det är utrett. Återställ inga blockerade filer.","VISE 1.2.2 is bundled. Defender flagged Contractor Pay. Leave it unchecked pending review. Do not restore blocked files."));
  }else if(page==1){
- Line(L("Välj mappen som innehåller båda filerna nedan. Du kan också klistra in sökvägen.","Select the folder containing both files below, or paste its path."),14);
- Box(T("vodka-continued.exe     +     vise_core.dll",17,"White",true));
+ Line(L("Välj mappen med spelets startfil. Du kan också klistra in sökvägen.","Select the folder containing both files below, or paste its path."),14);
+ Box(T("vodka-continued.exe",17,"White",true));
  var input=new TextBox{Text=game,FontSize=16,Padding=new Thickness(12),Background=C("#0D1325"),Foreground=C("White"),CaretBrush=C(mint),BorderBrush=C("#3B4865"),Margin=new Thickness(0,4,5,12)};
  input.TextChanged+=(o,e)=>{game=input.Text.Trim().Trim('"');next.IsEnabled=game.Length>0;};body.Children.Add(input);
  var pick=B(L("Bläddra…","Browse…"),(o,e)=>{using(var f=new Forms.FolderBrowserDialog{ShowNewFolderButton=false,Description=L("Välj din Continued-mapp","Select your Continued folder")}){if(f.ShowDialog()==Forms.DialogResult.OK)input.Text=f.SelectedPath;}});
  pick.HorizontalAlignment=HorizontalAlignment.Left;body.Children.Add(pick);
  Line("",0);Line(L("Kontrollen läser filer utan att ändra dem. Sparfiler och grafikinställningar lämnas orörda.","The check only reads files. Saves and graphics settings are left untouched."),6,15);
  }else if(page==2){
- OutfittersPanel();Line(summary(),6,14,mint,true);
+ Line(L("VISE 1.2.2 ingår. Befintliga filer säkerhetskopieras.","VISE 1.2.2 included. Existing files are backed up."),6,15,mint,true);OutfittersPanel();Line(summary(),6,14,mint,true);
  Line(L("Alla val är förvalda. Avmarkera det du vill hoppa över.","All options are selected. Uncheck any you want to skip."),4,15);
- var names=L("Heavy Weight · kontrollera och flytta till plugins vid behov|Heavy Weight · Stuffed Belly på, viktupplåsning på|Kerosene · tillägg på, ta bort Clean Rec, Ghost, Noclip och förstapersonstangenten|Evail · F3-menyn och fordonsknapparna 1–7|Native First Person · synfält 99°|VI Interiors · dölj husikoner, folk på, 80 % låst|VarIableWeather · på|The Contractor · stäng av förklädnader|No Witnesses · 0.3.5|The Contractor · liggande med LS + styrkors ned|Perpetuity · F2, RS + LB och flyttade notiser|Kroppar kan upptäckas|Övervakningskameror kan se brott|Korta notiser om vittnen och mobilanvändning|EatMe · M för att äta, Shift + M för att kasta|EatMe · RS + styrkors vänster för att äta|Driving Overhaul · HUD på F12, stäng av RB för körläge|Real Guns · skott och explosioner på 100 %|Contractor · minst 4 096 textplatser i VISE","Heavy Weight · check and move to plugins if needed|Heavy Weight · Stuffed Belly on, weight unlock on|Kerosene · enable addons, clear Clean Rec, Ghost, Noclip and first-person keys|Evail · F3 menu and vehicle keys 1–7|Native First Person · 99° field of view|VI Interiors · hide house icons, people on, 80% locked|VarIableWeather · on|The Contractor · disable disguises|No Witnesses · 0.3.5|The Contractor · prone with LS + D-pad down|Perpetuity · F2, RS + LB and repositioned notices|Bodies can be discovered|Security cameras can detect crimes|Brief witness and phone notices|EatMe · M to eat, Shift + M to discard|EatMe · RS + D-pad left to eat|Driving Overhaul · HUD on F12, disable RB mode switch|Real Guns · shots and explosions at 100%|Contractor · at least 4,096 VISE text slots").Split('|');
- var sub=new StackPanel{Margin=new Thickness(25,0,0,0),IsEnabled=flags[8]};foreach(int i in new[]{0,1,2,3,4,5,6,7,8,11,12,13,14,15,9,10,16,17,18}){int j=i;var box=new CheckBox{Content=names[j],IsChecked=flags[j]};box.Click+=(o,e)=>{flags[j]=box.IsChecked==true;if(j==8)sub.IsEnabled=flags[8];};(j>=11&&j<=13?sub:body).Children.Add(box);if(j==8)body.Children.Add(sub);}
+ var names=L("Heavy Weight · kontrollera och flytta till plugins vid behov|Heavy Weight · Stuffed Belly på, viktupplåsning på|Kerosene · tillägg på, ta bort Clean Rec, Ghost, Noclip och förstapersonstangenten|Evail · F3-menyn och fordonsknapparna 1–7|Native First Person · synfält 99°|VI Interiors · dölj husikoner, folk på, 80 % låst|VarIableWeather · på|The Contractor · stäng av förklädnader|No Witnesses · 0.3.5|The Contractor · liggande med LS + styrkors ned|Perpetuity · F2, RS + LB och flyttade notiser|Kroppar kan upptäckas|Övervakningskameror kan se brott|Korta notiser om vittnen och mobilanvändning|EatMe · M för att äta, Shift + M för att kasta|EatMe · RS + styrkors vänster för att äta|Driving Overhaul · HUD på F12, stäng av RB för körläge|Real Guns · skott och explosioner på 100 %|VISE · minst 4 096 textplatser i VISE","Heavy Weight · check and move to plugins if needed|Heavy Weight · Stuffed Belly on, weight unlock on|Kerosene · enable addons, clear Clean Rec, Ghost, Noclip and first-person keys|Evail · F3 menu and vehicle keys 1–7|Native First Person · 99° field of view|VI Interiors · hide house icons, people on, 80% locked|VarIableWeather · on|The Contractor · disable disguises|No Witnesses · 0.3.5|The Contractor · prone with LS + D-pad down|Perpetuity · F2, RS + LB and repositioned notices|Bodies can be discovered|Security cameras can detect crimes|Brief witness and phone notices|EatMe · M to eat, Shift + M to discard|EatMe · RS + D-pad left to eat|Driving Overhaul · HUD on F12, disable RB mode switch|Real Guns · shots and explosions at 100%|VISE · at least 4,096 VISE text slots").Split('|');
+ var sub=new StackPanel{Margin=new Thickness(25,0,0,0),IsEnabled=flags[8]};foreach(int i in new[]{0,1,2,3,4,5,6,7,8,11,12,13,14,15,9,10,16,17,18}){if(!contractor&&(i==7||i==9))continue;int j=i;var box=new CheckBox{Content=names[j],IsChecked=flags[j]};box.Click+=(o,e)=>{flags[j]=box.IsChecked==true;if(j==8)sub.IsEnabled=flags[8];};(j>=11&&j<=13?sub:body).Children.Add(box);if(j==8)body.Children.Add(sub);}
  }else{
  Line(plan.pending.Count+L(" planerade filändringar"," planned file changes"),7,19,mint,true);
  Line(hooks(),8,15);

@@ -40,7 +40,6 @@ Special Weapons Buyable  1.1.0
 Swipe - Better Relationship  1.5.4-beta
 Taxi Leonida  1.9.0
 That RV Life  0.9.0
-The Contractor by ZazaTsar  2.0-beta.9.1
 Too Much Baggage  2.1.2
 VarIable Weather Everywhere  0.2.4
 Vehicle Missions  1.74
@@ -53,6 +52,8 @@ VI-Ultrawide  0.1.11
 Car Sleep  0.1.1
 Vice Living  1.25
 Vice Patch  1.3.0
-VISE  1.2.0
 VolumeTiers  1.0.0
 x3GPS  0.4.0
+
++ VISE 1.2.2 (Buffa)
++ The Contractor 2.0-beta.9.1 (optional, Defender warning)
