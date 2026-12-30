@@ -44,7 +44,7 @@ public class Plan {
   var encoded=c.Substring(12).Replace('-','+').Replace('_','/');
   encoded=encoded.PadRight(encoded.Length+(4-encoded.Length%4)%4,'=');
   var l=json.Deserialize<Export>(Encoding.UTF8.GetString(Convert.FromBase64String(encoded)));
-  if(l.aviary_modlist!=1 || !l.mods.Any(x=>x.id=="vise" && x.version=="1.2.0") || l.mods.Select(x=>x.id).Distinct().Count()!=55 || l.mods.Length!=55 || l.mods.Any(x=>new[]{"engine-drivetrain-swaps","native-quit","diamond-casino","open-all-interiors","vicehustling","vi-emotes"}.Contains(x.id)))throw new Exception("Kontrollera importlistan");
+  if(l.aviary_modlist!=1 || !l.mods.Any(x=>x.id=="vise" && x.version=="1.2.0") || l.mods.Select(x=>x.id).Distinct().Count()!=58 || l.mods.Length!=58 || l.mods.Any(x=>new[]{"engine-drivetrain-swaps","native-quit","diamond-casino","open-all-interiors","vicehustling","vi-emotes"}.Contains(x.id)))throw new Exception("Kontrollera importlistan");
   return c;
  }
  public Plan(string g){
@@ -101,6 +101,8 @@ public class Plan {
   }catch(Exception){leo="unknown";}
  }
  public void CheckRuntime(){
+  string pay=Full(@"plugins\contractor-pay.asi");
+  if(File.Exists(pay)){try{FileHash(pay);}catch(IOException){throw new IOException("contractor-pay.asi · Kontrollera Windows skyddshistorik / Check Windows Protection History");}}
   foreach(string file in new[]{@"plugins\vise-luau.asi",@"plugins\vise-vfs.asi"}){
    try{
     if(!File.Exists(Full(file))||new FileInfo(Full(file)).Length==0)
@@ -162,9 +164,42 @@ public class Plan {
   foreach(var f in copy)Add(f.Key,f.Value,null);
   if(!File.Exists(Full(b))){var bytes=File.ReadAllBytes(Full(a));Add(b,bytes,null);Add(a,null,Hash(bytes));}
  }
+ void Defaults(string r,string mod,params string[] pairs){
+  if(!Contains(r)&&!Contains(mod)){messages.Add("Saknas / Missing: "+mod);return;}
+  string h=FileHash(Full(r)),s=h==null?"":latin.GetString(File.ReadAllBytes(Full(r)));
+  foreach(var pair in pairs){
+   string k=pair.Split('=')[0],pattern=@"(?im)^[ \t]*"+Regex.Escape(k)+@"[ \t]*=[ \t]*([^#;\r\n]*)";
+   var m=Regex.Matches(s,pattern);
+   if(m.Count>1){messages.Add("Kontrollera / Check "+r);return;}
+   if(m.Count==1){
+    var a=m[0].Groups[1];
+    if(r=="vise.ini"&&int.Parse(a.Value)>=4096)continue;
+    s=s.Remove(a.Index,a.Length).Insert(a.Index,pair.Split('=')[1]);
+   }else if(r=="vise.ini"){
+    var sec=Regex.Match(s,@"(?im)^(?:\xEF\xBB\xBF)?[ \t]*\[vise\][ \t]*(?=\r?$)");
+    if(!sec.Success){messages.Add("Kontrollera / Check vise.ini");return;}
+    s=s.Insert(sec.Index+sec.Length,"\r\n"+pair);
+   }else s+=(s.Length>0&&!s.EndsWith("\n")?"\r\n":"")+pair+"\r\n";
+  }
+  Add(r,latin.GetBytes(s),h);
+ }
  public void Build(bool[] flags){
+  if(flags.Length>=19){
+   if(flags[16])Defaults(@"plugins\DrivingOverhaul.ini",@"plugins\DrivingOverhaul.asi","mode_button=12","hud_key=123");
+   if(flags[17]){
+    string r=@"scripts\.data\real_guns_sound.json",h=FileHash(Full(r));
+    if(h!=null||Contains(@"scripts\real_guns_sound.luau")){
+     var obj=json.Deserialize<Dictionary<string,object>>(h==null?"{}":File.ReadAllText(Full(r)));
+     if(obj==null)throw new IOException(r);
+     if(!obj.ContainsKey("volume")||!object.Equals(obj["volume"],100)){
+      obj["volume"]=100;Add(r,Encoding.UTF8.GetBytes(json.Serialize(obj)),h);
+     }
+    }else messages.Add("Saknas / Missing: Real Guns");
+   }
+   if(flags[18])Defaults("vise.ini","vise.ini","text_label_max_overrides=4096");
+  }
   if(flags[0])Heavy();
-  if(flags[1])Set(@"plugins\Kerosene\addons\heavy-weight\values.ini","Heavy Weight/Stuffed Belly=1","Heavy Weight/Unlock Weight Gain After Making Gainz=0");
+  if(flags[1])Defaults(@"plugins\Kerosene\addons\heavy-weight\values.ini",@"plugins\HeavyWeight.asi","Heavy Weight/Stuffed Belly=1","Heavy Weight/Unlock Weight Gain After Making Gainz=1");
   if(flags[2])Set(@"plugins\Kerosene\settings.ini","addons_enabled=1","clean_key=none","first_person_key=none","clean_pad=none","ghost_key=none","ghost_pad=none","noclip_key=none","noclip_pad=none");
   if(flags[3])Set("evail-keys.ini","Menu key=F3","1=High beams","2=Hazard lights","3=Windows","4=Trunk","5=Hood","6=Lock doors","7=Engine");
   if(flags[4])Set(@"plugins\NativeFirstPerson.ini","fov_on_foot=99","fov_in_vehicle=99");
@@ -255,4 +290,5 @@ public class Plan {
   progress(100);return b;
  }
 }
+
 

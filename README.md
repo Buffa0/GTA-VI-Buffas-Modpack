@@ -4,16 +4,16 @@
 
 **STORY MODE　 /　 VODKA CONTINUED 1.1.2　 /　 VISE 1.2.0**
 
-**1.1.3 · Testversion**　·　[Modlista](#modlista)　·　[Kortkommandon](#kortkommandon)　·　[English guide](README.txt)
+**1.1.4**　·　[Modlista](#modlista)　·　[Kortkommandon](#kortkommandon)　·　[English guide](README.txt)
 
 <img src="gallery/launcher.png" alt="Buffas installationsguide med Stitch och knappen Kopiera kod" width="100%">
 
-**Windows　 ·　 Svenska / English　 ·　 55 poster i aVIary　 ·　 Valbara ändringar**
+**Windows　 ·　 Svenska / English　 ·　 58 poster i aVIary　 ·　 Valbara ändringar**
 
 </div>
 
 > [!WARNING]
-> **Vänta med installation och spelstart.** Windows Defender har blockerat VISE 1.2.0 (vise-vfs.asi) och 1.2.1 (vise-luau.asi). Det är inte klarlagt om det rör sig om falsklarm. Lämna filerna i karantän. Detta gäller även äldre utgåvor som använder dessa versioner.
+> **Vänta med installation och spelstart.** Defender har även flaggat The Contractor (contractor-pay.asi). Windows Defender har blockerat VISE 1.2.0 (vise-vfs.asi) och 1.2.1 (vise-luau.asi). Det är inte klarlagt om det rör sig om falsklarm. Lämna filerna i karantän. Detta gäller även äldre utgåvor som använder dessa versioner.
 
 ## Buffas favoriter
 
@@ -45,7 +45,7 @@
 
 ## Uppdatera från en tidigare version
 
-**Testversion 1.1.3** · Engine n’ Drivetrain Swaps är borttagen ur importen. Guiden avinstallerar inte befintliga moddar. VISE är återställd till 1.2.0 i versionslistan. Guiden avbryter om vise-vfs.asi eller vise-luau.asi saknas. Kontrollera Windows skyddshistorik vid en varning.
+**Version 1.1.4** · Engine n’ Drivetrain Swaps är borttagen ur importen. Guiden avinstallerar inte befintliga moddar. VISE är återställd till 1.2.0 i versionslistan. Guiden avbryter om vise-vfs.asi eller vise-luau.asi saknas. Kontrollera Windows skyddshistorik vid en varning.
 
 **Utan GitHub-konto** får du hela den nya zippen direkt från Buffa. Packa upp den i en ny mapp och behåll den gamla tills du testat. Gör en separat kopia av sparfilerna. Importera koden från den nya guiden och granska vilka versioner aVIary föreslår innan du installerar. Kontrollera särskilt redan installerade moddar. Kör sedan guiden igen för att återställa valda anpassningar som en uppdatering kan ha ersatt. Läs ändringslistan innan du tar bort något. En import garanterar inte att äldre moddar försvinner.
 
@@ -63,7 +63,7 @@
 
 ## Modlista
 
-**55 poster i version 1.1.3** · [Ren textlista](Modlista.txt) · [Importkod](AVIARY-LIST.txt)
+**58 poster i version 1.1.4** · [Ren textlista](Modlista.txt) · [Importkod](AVIARY-LIST.txt)
 
 Öppna en kategori för att se vad varje mod gör. De populäraste ligger först i varje grupp enligt aVIarys katalog den 29 december 2026. Klicka på namnet för att besöka skaparen.
 
@@ -195,7 +195,7 @@
 
 ## Kortkommandon
 
-Gäller **1.1.3 med Buffas förval**. Tabellen kombinerar guidens ändringar med moddarnas dokumenterade standardknappar. Egna inställningar kan skilja sig. **RS / LS** betyder att du trycker in höger eller vänster spak. **—** betyder att ingen separat genväg är bekräftad.
+Gäller **1.1.4 med Buffas förval**. Tabellen kombinerar guidens ändringar med moddarnas dokumenterade standardknappar. Egna inställningar kan skilja sig. **RS / LS** betyder att du trycker in höger eller vänster spak. **—** betyder att ingen separat genväg är bekräftad.
 
 > [!IMPORTANT]
 > **F3** är tilldelad både HUD Manager och Evail. **M** används också av Vehicle Missions efter en signal med tutan. **6–7** kan överlappa mellan Evail och Fair Witness. Kontrollera vilken funktion som är aktiv i situationen.
@@ -262,3 +262,9 @@ Gäller **1.1.3 med Buffas förval**. Tabellen kombinerar guidens ändringar med
 ---
 
 <sub>Buffa0 · Inofficiellt projekt för Story Mode. Moddarna tillhör respektive skapare. Stitch © Disney.</sub>
+
+Swipe 1.5.4-beta, Persistent Makeup 1.0.0 och x3GPS 0.4.0 ingår i aVIary-listan. Avaktivera GPS Tools före byte till x3GPS. Guiden kontrollerar även contractor-helper.dll och vi_stance.luau. Saknade modfiler installeras via aVIary.
+
+Förval i 1.1.4 · F12 visar körvyn, RB byter inte körläge, Real Guns får 100 % volym och VISE får minst 4 096 textplatser. Heavy Weight tillåter viktökning efter Making Gainz. Kör guiden igen efter första spelstart och avslut om inställningar saknas.
+
+Defaults · F12 toggles the driving HUD, RB mode switching is off, Real Guns volume is 100%, VISE has at least 4,096 text slots and weight gain is unlocked after Making Gainz. Always close the game before applying changes.
